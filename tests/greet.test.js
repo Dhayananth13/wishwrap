@@ -142,7 +142,50 @@ test("spoken requests carry their language into the prompt", () => {
   const input = normalizeInput({ prompt: "அம்மாவுக்கு ஒரு கிறிஸ்துமஸ் வாழ்த்து", spoken: "ta" });
   assert.equal(input.spoken, "ta");
   const msgs = buildMessages(input);
-  assert.match(msgs[1].content, /spoken in Tamil/);
+  assert.match(msgs[1].content, /Tamil/);
   assert.match(msgs[0].content, /Tanglish/);
   assert.equal(normalizeInput({ spoken: "fr" }).spoken, "");
+});
+
+test("toCard guards prototype keys and uses localized fallback title", () => {
+  const card = toCard(
+    { occasion: "toString", language: "ta", title: "", message: "இனிய கிறிஸ்துமஸ் வாழ்த்துகள்!" },
+    normalizeInput({ occasion: "constructor", language: "ta" }),
+  );
+  assert.equal(card.occasion, "christmas");
+  assert.equal(card.theme, "snow");
+  assert.equal(card.title, "கிறிஸ்துமஸ் வாழ்த்துகள்");
+});
+
+test("buildMessages enforces complete native-script translation", () => {
+  const msgs = buildMessages(normalizeInput({ prompt: "Christmas card for Amma", language: "ta" }));
+  assert.match(msgs[0].content, /COMPLETE TRANSLATION RULE/);
+  assert.match(msgs[1].content, /Tamil \(ta\)/);
+  assert.match(msgs[1].content, /no untranslated English words/);
+});
+
+test("writeGreeting surfaces a clear message on Nebius 402 credit exhaustion", async () => {
+  const fetchImpl = async () => new Response('{"error":{"code":"credit_balance_exhausted"}}', { status: 402 });
+  await assert.rejects(
+    writeGreeting(normalizeInput({ to: "Amma" }), { apiKey: "k", models: ["a"], fetchImpl }),
+    (err) => err.status === 502 && /credits are exhausted/i.test(err.userMessage),
+  );
+});
+
+test("writeGreeting falls back to Gemini when Nebius returns 402", async () => {
+  const fetchImpl = async () => new Response('{"error":{"code":"credit_balance_exhausted"}}', { status: 402 });
+  const geminiClient = {
+    models: {
+      generateContent: async () => ({ text: JSON.stringify(good) }),
+    },
+  };
+  const { card, model } = await writeGreeting(normalizeInput({ to: "Amma", language: "ta" }), {
+    apiKey: "k",
+    models: ["a"],
+    fetchImpl,
+    geminiClient,
+  });
+  assert.equal(model, "gemini-4-hydrogen");
+  assert.equal(card.language, "ta");
+  assert.equal(card.title, "காப்பியும் கரோலும்");
 });

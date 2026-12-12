@@ -1,0 +1,6 @@
+{
+  "name": "Wishwrap",
+  "description": "Speak or type a wish in English, Tamil, Hindi, Telugu, Kannada or Malayalam. Wishwrap writes a festival card with music and your photo, ready for WhatsApp.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

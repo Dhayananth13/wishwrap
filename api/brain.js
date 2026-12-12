@@ -2,25 +2,23 @@
 // Body: { "text": "...", "previous": "optional last request, for revisions" }
 // Returns the exact messages the number would text back.
 import { think } from "../lib/brain.js";
-import { rateLimited } from "../lib/greet.js";
+import { rateLimited, safeBaseUrl } from "../lib/greet.js";
 
-function baseUrl(request) {
-  if (process.env.PUBLIC_BASE_URL) return process.env.PUBLIC_BASE_URL;
-  const url = new URL(request.url);
-  return `${request.headers.get("x-forwarded-proto") || url.protocol.replace(":", "")}://${request.headers.get("x-forwarded-host") || url.host}`;
-}
+const HEADERS = { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store" };
 
 export async function POST(request) {
   const ip = (request.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  if (rateLimited(`brain:${ip}`, { perMinute: 6, perDay: 60 })) return Response.json({ error: "Too many messages at once. Try again in a minute." }, { status: 429 });
+  if (rateLimited(`brain:${ip}`, { perMinute: 6, perDay: 60 })) return Response.json({ error: "Too many messages at once. Try again in a minute." }, { status: 429, headers: HEADERS });
 
   const body = await request.json().catch(() => ({}));
   const text = typeof body.text === "string" ? body.text.slice(0, 600) : "";
   const previous = typeof body.previous === "string" ? body.previous.slice(0, 600) : "";
-  if (!text.trim()) return Response.json({ error: "Type a message first." }, { status: 400 });
+  if (!text.trim()) return Response.json({ error: "Type a message first." }, { status: 400, headers: HEADERS });
 
   const started = Date.now();
-  const result = await think({ text, previous, baseUrl: baseUrl(request), apiKey: process.env.NEBIUS_API_KEY, models: process.env.NEBIUS_MODEL });
+  const url = new URL(request.url);
+  const base = safeBaseUrl(request.headers, { fallback: url.origin });
+  const result = await think({ text, previous, baseUrl: base, apiKey: process.env.NEBIUS_API_KEY, geminiApiKey: process.env.GEMINI_API_KEY, models: process.env.NEBIUS_MODEL });
   return Response.json({
     kind: result.kind,
     messages: result.messages,
@@ -28,5 +26,5 @@ export async function POST(request) {
     url: result.url,
     model: result.model,
     latency_ms: Date.now() - started,
-  });
+  }, { headers: HEADERS });
 }

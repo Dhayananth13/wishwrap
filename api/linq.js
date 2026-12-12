@@ -4,16 +4,11 @@
 import { waitUntil } from "@vercel/functions";
 import { normalizeEvent, recentMessages, sendText, startTyping, verifyWebhook } from "../lib/linq.js";
 import { classify, lastRequest, think } from "../lib/brain.js";
+import { safeBaseUrl } from "../lib/greet.js";
 import { recordTurn } from "../lib/mirror.js";
 import { reportUser } from "../lib/telemetry.js";
 
 const seen = new Map(); // event_id → time; Linq delivers at least once
-
-function baseUrl(request) {
-  if (process.env.PUBLIC_BASE_URL) return process.env.PUBLIC_BASE_URL;
-  const url = new URL(request.url);
-  return `${request.headers.get("x-forwarded-proto") || url.protocol.replace(":", "")}://${request.headers.get("x-forwarded-host") || url.host}`;
-}
 
 export async function handleMessage(msg, { base, env = process.env, fetchImpl } = {}) {
   const started = Date.now();
@@ -30,7 +25,7 @@ export async function handleMessage(msg, { base, env = process.env, fetchImpl } 
   if (kind === "revision") {
     try { previous = lastRequest(await recentMessages(msg.chatId, opts), { isGroup: msg.isGroup }); } catch {}
   }
-  const result = await think({ text: msg.text, isGroup: msg.isGroup, previous, baseUrl: base, apiKey: env.NEBIUS_API_KEY, models: env.NEBIUS_MODEL, fetchImpl });
+  const result = await think({ text: msg.text, isGroup: msg.isGroup, previous, baseUrl: base, apiKey: env.NEBIUS_API_KEY, geminiApiKey: env.GEMINI_API_KEY, models: env.NEBIUS_MODEL, fetchImpl });
 
   for (const [i, text] of result.messages.entries()) {
     try {
@@ -67,6 +62,7 @@ export async function POST(request) {
     console.error("LINQ_API_KEY is not set");
     return Response.json({ ok: true, configured: false });
   }
-  waitUntil(handleMessage(msg, { base: baseUrl(request) }).catch((err) => console.error("linq turn failed:", err.message)));
+  const base = safeBaseUrl(request.headers, { fallback: new URL(request.url).origin });
+  waitUntil(handleMessage(msg, { base }).catch((err) => console.error("linq turn failed:", err.message)));
   return Response.json({ ok: true });
 }

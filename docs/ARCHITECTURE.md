@@ -17,7 +17,7 @@ Database: None (v1, v2)
 Authentication: None for users (public app)
 Storage: Card data in URL fragment; sender photos in Vercel Blob (public, unguessable names)
 Hosting: Vercel (web + API); Agentverse (agent)
-AI: Nebius Token Factory, OpenAI-compatible chat completions; open models (Llama 3.3 70B → Qwen3 235B → gpt-oss-120b fallback)
+AI: Nebius Token Factory, OpenAI-compatible chat completions; open models (Qwen3 30B → Gemma 3 27B → gpt-oss-120b fallback)
 Agent framework: uAgents + Agent Chat Protocol (uagents_core.contrib.protocols.chat)
 Analytics: one JSON log line per card in Vercel logs
 Speech: browser Web Speech API (SpeechRecognition / webkitSpeechRecognition), India locales
@@ -82,7 +82,7 @@ dev-server.js  local server (mock mode without a key)
 - Browser code never calls Nebius and never sees the key.
 - lib/ has no Vercel- or HTTP-specific code; api/ is a thin wrapper.
 - The agent only talks to /api/greet; it holds no secrets.
-- Runtime dependencies: @vercel/blob (photo and mirror storage) and @vercel/functions (waitUntil, so the Linq webhook answers 200 before it finishes the work). Nothing else.
+- Runtime dependencies: `@vercel/blob` (photo and mirror storage), `@vercel/functions` (`waitUntil`, so the Linq webhook answers 200 before it finishes the work), and `@google/genai` (server-side Gemini fallback when Nebius credits are exhausted or unavailable). Nothing else.
 
 ## 9. Key Technical Decisions
 Decision: Card data in URL fragment, no database.

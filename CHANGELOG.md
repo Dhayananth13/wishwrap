@@ -2,6 +2,17 @@
 
 Each shipped version gets an entry. Merry Shipmas scores progress across versions and changes made from peer feedback.
 
+## v1.2.2 — Sat 12 Dec 2026 — Quality, security, efficiency & accessibility audit
+- Hardened local server file serving and API dispatch with strict public allow-lists, request body size caps, host/protocol validation (`safeBaseUrl`), security response headers (`nosniff`, `no-store`, `no-referrer`), and updated transitive dependencies (`zod >= 4.6.7`, zero audit advisories)
+- Improved efficiency: paused background canvas animations while tabs are hidden, bounded/pruned in-memory rate-limit tracking, and released image bitmaps and photo object URLs cleanly
+- Improved WCAG 2.1 AA accessibility: added skip link, `<main>` and `<footer>` landmarks, keyboard focus indicators, darker AA-compliant contrast on light and dark backgrounds, polite/alert live regions, non-blocking clipboard fallback, and envelope `aria-hidden`/`tabIndex` management
+- Expanded automated tests (`tests/audit.test.js`) and added `npm run lint` and `npm run build` scripts
+
+## v1.2.1 — Sat 12 Dec 2026 — Reliability & full-card translation fixes
+- Guarded card generation, theme switching and card rendering against missing/malformed responses (`Cannot read properties of undefined (reading 'theme')`) and prototype keys
+- Enforced complete native-script translation across every field on the card (`to`, `from`, `title`, `message`), localized fallback titles, and wired the toolbar language dropdown to typed wishes as well as voice input
+- Updated default Nebius open models to active models (`Qwen/Qwen3-30B-A3B-Instruct-2507`, `google/gemma-3-27b-it`, `openai/gpt-oss-120b`), added automatic server-side Gemini (`gemini-4-hydrogen`) fallback when Nebius returns `402` or is unavailable, and fixed local dev photo URLs across proxied origins
+
 ## v1.2 — Sat 12 Dec 2026 — Wishwrap Text (Linq)
 - Text the Wishwrap number and get your card back in the thread: the card text, then the animated card link; reply "now in Hindi" or "make it funnier" to revise
 - Works in family group chats when a message names Wishwrap

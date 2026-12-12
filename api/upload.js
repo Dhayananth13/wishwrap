@@ -7,6 +7,8 @@ import { parseDataUrl } from "../lib/photo.js";
 import { rateLimited } from "../lib/greet.js";
 
 export default async function handler(req, res) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST" });
 
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
@@ -27,7 +29,7 @@ export default async function handler(req, res) {
     if (!process.env.BLOB_READ_WRITE_TOKEN && process.env.DEV_PHOTO_ORIGIN) {
       await mkdir(".uploads/cards", { recursive: true });
       await writeFile(`.uploads/${name}`, bytes);
-      return res.status(200).json({ url: `${process.env.DEV_PHOTO_ORIGIN}/.uploads/${name}` });
+      return res.status(200).json({ url: `/.uploads/${name}` });
     }
     if (!process.env.BLOB_READ_WRITE_TOKEN) throw Object.assign(new Error("Blob store not connected"), { status: 500 });
 

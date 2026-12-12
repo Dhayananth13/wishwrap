@@ -21,6 +21,7 @@ const BLOB_PHOTO = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/ca
 export function safePhoto(url) {
   if (typeof url !== "string") return "";
   if (BLOB_PHOTO.test(url)) return url;
+  if (/^\/\.uploads\/cards\/[A-Za-z0-9._-]+$/.test(url)) return url;
   if (url.startsWith(`${location.origin}/.uploads/cards/`) && /^[A-Za-z0-9._-]+$/.test(url.split("/").pop())) return url;
   return "";
 }
@@ -100,8 +101,10 @@ function artLayer(theme) {
 
 // Builds the card face with textContent only, so nothing from the link is parsed as HTML.
 export function renderCardFace(container, card) {
+  if (!container || !card || typeof card !== "object") return;
   container.replaceChildren();
-  container.dataset.theme = card.theme;
+  const theme = THEMES.includes(card.theme) ? card.theme : "snow";
+  container.dataset.theme = theme;
   const lang = SCRIPT_CLASS[card.language] ? card.language : "en";
   const L = LABELS[lang];
   const script = SCRIPT_CLASS[lang];
@@ -109,14 +112,14 @@ export function renderCardFace(container, card) {
   container.classList.add("face");
 
   // Pongal sits inside a kolam-dot border with its own inner panel.
-  const panel = card.theme === "kolam" ? el("div", "face-panel") : container;
+  const panel = theme === "kolam" ? el("div", "face-panel") : container;
   if (panel !== container) container.append(panel);
 
   panel.append(el("div", "face-frame"));
-  const corner = card.theme === "kolam" ? CORNER_KOLAM : CORNER;
+  const corner = theme === "kolam" ? CORNER_KOLAM : CORNER;
   ["tl", "tr", "bl", "br"].forEach((pos) => panel.append(svg(corner, `face-corner corner-${pos}`)));
 
-  panel.append(artLayer(card.theme));
+  panel.append(artLayer(theme));
 
   const body = el("div", "face-content");
   if (card.photo) {
@@ -132,15 +135,15 @@ export function renderCardFace(container, card) {
   }
 
   const top = el("div", "face-top");
-  top.append(svg(EMBLEMS[card.theme] || EMBLEMS.snow, "face-emblem"));
+  top.append(svg(EMBLEMS[theme] || EMBLEMS.snow, "face-emblem"));
   top.append(el("span", `face-occasion ${script}`, L[card.occasion] || ""));
   body.append(top);
 
   if (card.to) body.append(el("p", `face-to ${script}`, L.dear(card.to)));
-  body.append(el("h2", `face-title ${script}`, card.title));
+  body.append(el("h2", `face-title ${script}`, card.title || L[card.occasion] || ""));
 
   const msg = el("p", `face-body ${script}`);
-  lines(msg, card.message, lang === "en" ? "is-english" : "is-native");
+  lines(msg, typeof card.message === "string" ? card.message : "", lang === "en" ? "is-english" : "is-native");
   body.append(msg);
 
   if (card.from) body.append(el("p", `face-from ${script}`, L.love(card.from)));
@@ -149,9 +152,10 @@ export function renderCardFace(container, card) {
 
 // Background animation for each theme. Returns a stop function.
 export function startTheme(canvas, theme) {
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas?.getContext?.("2d");
+  if (!ctx) return () => {};
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let w, h, dpr, raf, t = 0;
+  let w = 0, h = 0, dpr = 1, raf = 0, t = 0, stopped = false;
   const parts = [];
 
   function resize() {
@@ -232,12 +236,31 @@ export function startTheme(canvas, theme) {
 
   const paint = painters[theme] || painters.snow;
   function frame() {
-    t++;
-    paint();
+    if (stopped || document.hidden) { raf = 0; return; }
+    if (w > 0 && h > 0) {
+      t++;
+      paint();
+    }
     if (!reduce) raf = requestAnimationFrame(frame);
   }
+  function onVisibility() {
+    if (stopped || reduce) return;
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    } else if (!raf) {
+      raf = requestAnimationFrame(frame);
+    }
+  }
+  document.addEventListener("visibilitychange", onVisibility);
+
   frame();
-  if (reduce && theme === "fireworks") { for (let i = 0; i < 40; i++) { t++; paint(); } }
-  if (reduce && theme === "kolam") { for (let i = 0; i < 200; i++) { t++; paint(); } }
-  return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
+  if (reduce && w > 0 && h > 0 && theme === "fireworks") { for (let i = 0; i < 40; i++) { t++; paint(); } }
+  if (reduce && w > 0 && h > 0 && theme === "kolam") { for (let i = 0; i < 200; i++) { t++; paint(); } }
+  return () => {
+    stopped = true;
+    cancelAnimationFrame(raf);
+    window.removeEventListener("resize", resize);
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
 }

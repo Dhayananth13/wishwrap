@@ -6,13 +6,19 @@
   "description": "Wishwrap: animated festive greeting cards in English and Indian languages, written by open models on Nebius and served by a Fetch.ai agent.",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "lint": "node --check dev-server.js api/*.js lib/*.js assets/*.js tests/*.test.js",
+    "build": "npm run lint && npm test",
     "dev": "node dev-server.js"
   },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^4.0.0"
+  },
+  "overrides": {
+    "zod": ">=4.6.7"
   }
 }

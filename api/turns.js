@@ -6,6 +6,6 @@ export async function GET() {
   const latencies = turns.filter((t) => t.direction === "out").map((t) => t.latency_ms);
   return Response.json(
     { turns: turns.slice(0, 5), median_reply_latency_ms: median(latencies), redacted: true },
-    { headers: { "Cache-Control": "no-store" } },
+    { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } },
   );
 }

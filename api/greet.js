@@ -1,17 +1,12 @@
 // POST /api/greet — writes a greeting with a Nebius open model and returns the card plus its share link.
-import { cardUrl, hasRequest, modelList, normalizeInput, rateLimited, writeGreeting } from "../lib/greet.js";
-
-function baseUrl(req) {
-  if (process.env.PUBLIC_BASE_URL) return process.env.PUBLIC_BASE_URL;
-  const host = req.headers["x-forwarded-host"] || req.headers.host;
-  const proto = req.headers["x-forwarded-proto"] || "https";
-  return `${proto}://${host}`;
-}
+import { cardUrl, hasRequest, modelList, normalizeInput, rateLimited, safeBaseUrl, writeGreeting } from "../lib/greet.js";
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "no-store");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "Use POST" });
 
@@ -32,13 +27,14 @@ export default async function handler(req, res) {
   try {
     const { card, model } = await writeGreeting(input, {
       apiKey: process.env.NEBIUS_API_KEY,
+      geminiApiKey: process.env.GEMINI_API_KEY,
       models: modelList(process.env.NEBIUS_MODEL),
     });
     // One log line per card: a simple usage record you can show judges from the Vercel logs.
     console.log(JSON.stringify({ event: "card", source: input.source, occasion: card.occasion, language: card.language, model }));
-    return res.status(200).json({ card, url: cardUrl(baseUrl(req), card), model });
+    return res.status(200).json({ card, url: cardUrl(safeBaseUrl(req.headers), card), model });
   } catch (err) {
     console.error("greet failed:", err.message);
-    return res.status(err.status || 500).json({ error: "The card writer is busy. Please try again." });
+    return res.status(err.status || 500).json({ error: err.userMessage || "The card writer is busy. Please try again." });
   }
 }

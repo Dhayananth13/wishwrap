@@ -13,20 +13,22 @@ No roles. There is nothing per-user to protect: no stored data.
 
 ## 4. Environment Variables
 Public: none
-Private: NEBIUS_API_KEY, BLOB_READ_WRITE_TOKEN
+Private: NEBIUS_API_KEY, GEMINI_API_KEY (optional server-side fallback), BLOB_READ_WRITE_TOKEN
 Optional: NEBIUS_MODEL (comma-separated model ids), PUBLIC_BASE_URL (forces share-link host)
 
 ## 5. API Security
-Input validation: server-side in lib/greet.js — strings trimmed, control chars and `<>` removed, length caps (names 40, note 240, prompt 600); enums checked against allow-lists.
+Input validation: server-side in lib/greet.js — strings trimmed, control chars and `<>` removed, length caps (names 40, note 240, prompt 600); enums checked against allow-lists with prototype-safe `Object.hasOwn`.
 Output validation: model output is untrusted — every field clamped to allowed values and lengths before it leaves the API.
-Rate limiting: per IP, web 6/min and 60/day; agent traffic (source=asi1) 40/min, 2000/day. Best-effort (in-memory).
+Host & URL validation: share-link base URLs validate `x-forwarded-proto` (`http`/`https` only) and `host`/`x-forwarded-host` against strict hostname rules via `safeBaseUrl()`.
+Rate limiting: per IP, web 6/min and 60/day; agent traffic (source=asi1) 40/min, 2000/day. Best-effort (in-memory, bounded and pruned to prevent unbounded memory growth).
+Request & static limits: local server (`dev-server.js`) enforces explicit API and public static-file allow-lists (`index.html`, `c.html`, `/assets/*`, `/.uploads/cards/*`), strict root-directory confinement, request body size limits (2.5 MB for `/api/upload`, 64 KB for other APIs), and `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Cache-Control: no-store` headers.
 CORS: `*` for POST (no cookies, no credentials).
 Prompt injection: the model only produces card text; it has no tools and cannot reach anything. System prompt keeps output family-friendly.
 
 ## 6. Data Protection
 Sensitive data: names and personal notes typed into the form.
 Encryption: HTTPS everywhere (Vercel, Agentverse).
-Retention: not stored by Wishwrap. Sent to Nebius for generation only.
+Retention: not stored by Wishwrap. Sent to Nebius (or Gemini fallback when configured) for generation only.
 Voice: speech is transcribed by the browser's own speech service (in Chrome this sends audio to Google). Wishwrap never receives audio, only the text the user sees in the box. The mic starts only when the user taps Speak.
 Deletion: nothing to delete server-side; links live only where users share them.
 
@@ -53,14 +55,14 @@ Card illustrations load from Google Stitch's image host (lh3.googleusercontent.c
 - Private env: LINQ_API_KEY, LINQ_WEBHOOK_SECRET, MS_INGEST_KEY, MS_HASH_SECRET (MS_PROJECT_ID is not secret). None are sent to the browser.
 
 ## 8. Rendering
-Card page and preview build the DOM with `textContent` only — never `innerHTML` with card data.
+Card page and preview build the DOM with `textContent` only — never `innerHTML` with card data. Client links validate URL schemes (`http(s):` or `/`) before assignment.
 
 ## 9. Security Checklist
 - [x] No auth needed (public by design)
-- [x] Server-side validation
+- [x] Server-side validation & strict host/static-file allow-lists
 - [x] Secrets in env only
 - [x] Sensitive data not stored or logged
-- [x] Rate limiting considered
+- [x] Rate limiting & request body size caps enforced
 - [x] Photo uploads validated (type, magic bytes, size, rate limit, URL allow-list)
 - [x] Errors do not expose details
-- [x] No runtime dependencies
+- [x] Dependencies audited with zero known vulnerabilities

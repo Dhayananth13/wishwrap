@@ -16,6 +16,10 @@
 <style>
   :root { --ui: "Inter Tight", "Hind", system-ui, sans-serif; --accent: #C8323C; --accent-ink: #fff; --glow: #AFC3F0; --dark: #111111; }
   body { background: #0E1430; font-family: var(--ui); color: #111; }
+  .skip-link { position: fixed; top: -100px; left: 16px; z-index: 100; background: #fff; color: #111; padding: 10px 16px; border-radius: 999px; font-weight: 600; text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .skip-link:focus { top: 16px; outline: 3px solid var(--accent); outline-offset: 2px; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #photo-input:focus-visible + label.tool { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* Frame: full-bleed festival scene inside a rounded, frosted border */
   .frame {
@@ -82,7 +86,7 @@
   }
   .bubbles span:first-child { margin-left: 0; background: var(--accent); color: #fff; transition: background .6s; }
   .scripts strong { display: block; font-size: .98rem; }
-  .scripts small { color: #777; font-size: .85rem; }
+  .scripts small { color: #595959; font-size: .85rem; }
 
   /* Right: floating pieces over the scene */
   .stage-right { position: relative; display: grid; gap: 22px; align-content: start; }
@@ -121,12 +125,12 @@
   }
   .brief-avatar svg { width: 20px; height: 20px; fill: #fff; }
   .brief h2 { margin: 0; font: 700 .95rem/1.2 var(--ui); }
-  .brief .sub { margin: 4px 0 10px; color: #6B6B6B; font-size: .86rem; }
+  .brief .sub { margin: 4px 0 10px; color: #595959; font-size: .86rem; }
   .brief textarea {
     width: 100%; min-height: 108px; resize: vertical; border: 0; outline: 0; padding: 10px 0;
     font: 400 1rem/1.5 var(--ui); color: #111; background: transparent;
   }
-  .brief textarea::placeholder { color: #A0A0A0; }
+  .brief textarea::placeholder { color: #6B6B6B; }
   .brief:focus-within { box-shadow: 0 0 0 2px var(--accent), 0 24px 50px -24px rgba(0,0,0,.55); }
   .brief-bar { display: flex; align-items: center; gap: 6px; border-top: 1px solid #EEE; padding-top: 10px; }
   .tool {
@@ -149,8 +153,8 @@
   .send.busy svg { animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .mic[hidden], .speak-lang[hidden], .tool[hidden] { display: none; }
-  .status { margin: 8px 2px 0; min-height: 1.2em; font-size: .85rem; color: #6B6B6B; }
-  .status.error { color: #C62828; }
+  .status { margin: 8px 2px 0; min-height: 1.2em; font-size: .85rem; color: #595959; }
+  .status.error { color: #B71C1C; }
 
   .photo-chosen { display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 8px; border-radius: 12px; background: #F6F6F6; }
   .photo-chosen[hidden] { display: none; }
@@ -172,7 +176,8 @@
   .details .chip span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid #E2E2E2; font-size: .86rem; cursor: pointer; color: #222; background: #fff; }
   .details .chip input:checked + span { background: #111; color: #fff; border-color: #111; }
   .details .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .photo-note { margin: 0; font-size: .78rem; color: #888; }
+  .muted { font-weight: 400; color: #595959; }
+  .photo-note { margin: 0; font-size: .78rem; color: #595959; }
 
   .result { display: none; gap: 8px; flex-wrap: wrap; justify-content: center; }
   .stage-right.has-result .result { display: flex; }
@@ -219,15 +224,15 @@
   /* Text it (Linq): one-tap sms button, web tester, live mirror */
   .text-cta {
     display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px;
-    border-radius: 999px; background: #0A84FF; color: #fff; text-decoration: none; font: 600 1rem/1 var(--ui);
-    box-shadow: 0 10px 24px -12px rgba(10, 132, 255, .8);
+    border-radius: 999px; background: #0066CC; color: #fff; text-decoration: none; font: 600 1rem/1 var(--ui);
+    box-shadow: 0 10px 24px -12px rgba(0, 102, 204, .8);
   }
   .text-cta svg { width: 20px; height: 20px; fill: currentColor; }
   .text-cta[hidden] { display: none; }
   .text-cta.big { min-height: 58px; font-size: 1rem; margin: 6px 0 14px; white-space: nowrap; max-width: 100%; }
   .text-it { display: grid; gap: 28px; align-items: start; }
   @media (min-width: 980px) { .text-it { grid-template-columns: 1fr 360px 1fr; } }
-  .text-it p { color: #B6BCD8; margin: 0 0 10px; }
+  .text-it p { color: #C6CCE6; margin: 0 0 10px; }
   .text-it .small { font-size: .88rem; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; }
   .badge { display: inline-flex; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #E9ECF8; font-size: .8rem; }
@@ -235,31 +240,33 @@
   .phone { background: #fff; color: #111; border-radius: 30px; padding: 14px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); display: flex; flex-direction: column; height: 520px; }
   .phone-head { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; border-bottom: 1px solid #EEE; }
   .phone-head strong { display: block; font-size: .95rem; }
-  .phone-head small { color: #777; font-size: .78rem; }
+  .phone-head small { color: #595959; font-size: .78rem; }
   .phone-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; transition: background .6s; }
   .thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 12px 4px; }
   .bubble { max-width: 82%; padding: 8px 12px; border-radius: 18px; font-size: .92rem; line-height: 1.38; white-space: pre-wrap; overflow-wrap: anywhere; }
   .bubble.them { align-self: flex-start; background: #E9E9EB; color: #111; border-bottom-left-radius: 6px; }
-  .bubble.me { align-self: flex-end; background: #0A84FF; color: #fff; border-bottom-right-radius: 6px; }
+  .bubble.me { align-self: flex-end; background: #0066CC; color: #fff; border-bottom-right-radius: 6px; }
   .bubble a { color: inherit; font-weight: 600; }
-  .bubble.typing { color: #777; letter-spacing: 2px; }
+  .bubble.typing { color: #595959; letter-spacing: 2px; }
   .thread-form { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid #EEE; }
   .thread-form input { flex: 1; height: 40px; border-radius: 999px; border: 1px solid #DDD; padding: 0 14px; font: 400 .92rem/1 var(--ui); }
-  .thread-form input:focus-visible { outline: 2px solid #0A84FF; outline-offset: 1px; }
-  .thread-form button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #0A84FF; color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .thread-form input:focus-visible { outline: 2px solid #0066CC; outline-offset: 1px; }
+  .thread-form button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #0066CC; color: #fff; display: grid; place-items: center; cursor: pointer; }
   .thread-form button svg { width: 20px; height: 20px; fill: currentColor; }
   .thread-form button[disabled] { opacity: .5; }
   .mirror h3 { margin: 0 0 6px; color: #fff; font: 700 1.1rem/1.2 var(--ui); }
   .mirror-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
   .mirror-list li { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; font-size: .88rem; color: #E9ECF8; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .mirror-list li .meta { display: block; color: #8D93B3; font-size: .76rem; margin-bottom: 3px; }
-  .mirror-list .mirror-empty { color: #8D93B3; }
-  .chat p { margin: 0 0 8px; color: #B6BCD8; }
+  .mirror-list li .meta { display: block; color: #B0B6D6; font-size: .76rem; margin-bottom: 3px; }
+  .mirror-list .mirror-empty { color: #B0B6D6; }
+  .chat p { margin: 0 0 8px; color: #C6CCE6; }
   .chat a { color: #fff; font-weight: 600; }
-  footer { color: #8D93B3; font-size: .85rem; }
+  .site-footer { max-width: 1100px; margin: 0 auto; padding: 0 28px 40px; color: #B0B6D6; font-size: .85rem; }
 </style>
 </head>
 <body data-theme="snow">
+<a class="skip-link" href="#form">Skip to wish form</a>
+<main id="main">
 <div class="frame">
   <div class="scene" id="scene" aria-hidden="true"></div>
   <canvas id="sky" aria-hidden="true"></canvas>
@@ -306,9 +313,9 @@
         <p class="preview-label" id="preview-label">A sample card. Yours appears here.</p>
       </div>
 
-      <form class="brief" id="form" novalidate>
+      <form class="brief" id="form" aria-labelledby="wish-heading" novalidate>
         <span class="brief-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V5a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4Zm7-4a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.9V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.1A7 7 0 0 0 19 11Z"/></svg></span>
-        <h2>Your wish</h2>
+        <h2 id="wish-heading">Your wish</h2>
         <p class="sub">Who it's for, from whom, and anything personal.</p>
         <label for="prompt" class="sr-only">Say or type your wish</label>
         <textarea id="prompt" name="prompt" maxlength="600" placeholder="A Christmas card for Amma from Priya. She makes the best filter coffee in Madurai."></textarea>
@@ -320,7 +327,7 @@
         </div>
 
         <details class="details">
-          <summary>Details <span style="font-weight:400;color:#888">(optional)</span></summary>
+          <summary>Details <span class="muted">(optional)</span></summary>
           <div class="details-body">
             <div class="pair">
               <label class="field">To<input id="to" name="to" type="text" maxlength="40" placeholder="Amma" autocomplete="off"></label>
@@ -377,7 +384,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21.9 12 3.4 3.6 3.4 10l13 2-13 2z"/></svg>
           </button>
         </div>
-        <p class="status" id="status" role="status"></p>
+        <p class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
       </form>
 
       <div class="result" id="result">
@@ -446,10 +453,11 @@
   <section class="chat" id="chat" hidden>
     <h2>Prefer to just ask?</h2>
     <p>Wishwrap is also an agent on ASI:One. Tell it who the card is for and it sends back the card link.</p>
-    <p><a id="agent-link" href="#" target="_blank" rel="noopener">Chat with Wishwrap on ASI:One</a></p>
+    <p><a id="agent-link" href="#" target="_blank" rel="noopener noreferrer">Chat with Wishwrap on ASI:One</a></p>
   </section>
-  <footer>Made for Merry Shipmas 2026. Greetings are written by open models on Nebius. Wishwrap doesn't store your words: the whole card lives in its link. Photos you add are stored so the link can show them.</footer>
 </div>
+</main>
+<footer class="site-footer">Made for Merry Shipmas 2026. Greetings are written by open models on Nebius. Wishwrap doesn't store your words: the whole card lives in its link. Photos you add are stored so the link can show them.</footer>
 
 <script type="module">
   import { renderCardFace, startTheme } from "/assets/card.js";
@@ -475,6 +483,7 @@
   let stopSky = null, currentTheme = "", haveResult = false;
 
   function setTheme(theme) {
+    theme = THEME_COLORS[theme] ? theme : "snow";
     if (theme === currentTheme) return;
     currentTheme = theme;
     document.body.dataset.theme = theme;
@@ -505,7 +514,7 @@
   dockInputs.forEach((i) => i.addEventListener("change", () => setTheme(themeForDock())));
   setTheme(themeForDock());
 
-  if (CONFIG.agentUrl) {
+  if (typeof CONFIG.agentUrl === "string" && /^https?:\/\//i.test(CONFIG.agentUrl)) {
     document.getElementById("chat").hidden = false;
     document.getElementById("nav-chat").hidden = false;
     document.getElementById("agent-link").href = CONFIG.agentUrl;
@@ -518,7 +527,11 @@
   const stageRight = document.getElementById("stage-right");
   const label = document.getElementById("preview-label");
   const promptEl = document.getElementById("prompt");
-  const setStatus = (text, isError = false) => { statusEl.textContent = text; statusEl.classList.toggle("error", isError); };
+  const setStatus = (text, isError = false) => {
+    statusEl.setAttribute("role", isError ? "alert" : "status");
+    statusEl.textContent = text;
+    statusEl.classList.toggle("error", isError);
+  };
   let lastUrl = "";
   let spokenLang = "";
 
@@ -531,11 +544,11 @@
   const browserLang = (navigator.language || "en").slice(0, 2);
   const match = [...speakLang.options].find((o) => o.value.startsWith(browserLang));
   if (match) speakLang.value = match.value;
+  speakLang.addEventListener("change", () => { spokenLang = speakLang.value.slice(0, 2); });
 
   let toggleMic = () => {};
   if (!Recognition) {
     mic.hidden = true;
-    speakLang.parentElement.hidden = true;
   } else {
     let rec = null;
     let base = "";
@@ -592,21 +605,28 @@
   const photoStatus = document.getElementById("photo-status");
   let photoUrl = "";
   let photoUpload = null;
+  let photoObjectUrl = "";
 
   async function shrink(file, maxSide = 1280) {
     let bitmap;
     try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
     catch { throw new Error("This photo format isn't supported. Try a JPG or PNG."); }
-    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.84);
+    try {
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.84);
+    } finally {
+      bitmap.close?.();
+    }
   }
 
   function resetPhoto() {
+    if (photoObjectUrl) { URL.revokeObjectURL(photoObjectUrl); photoObjectUrl = ""; }
     photoUrl = ""; photoUpload = null; photoInput.value = "";
+    photoThumb.removeAttribute("src");
     photoChosen.hidden = true; photoAdd.hidden = false;
   }
   document.getElementById("photo-remove").addEventListener("click", resetPhoto);
@@ -614,8 +634,10 @@
   photoInput.addEventListener("change", () => {
     const file = photoInput.files[0];
     if (!file) return;
+    if (photoObjectUrl) URL.revokeObjectURL(photoObjectUrl);
+    photoObjectUrl = URL.createObjectURL(file);
     photoAdd.hidden = true; photoChosen.hidden = false;
-    photoThumb.src = URL.createObjectURL(file);
+    photoThumb.src = photoObjectUrl;
     photoStatus.textContent = "Adding your photo…";
     photoUrl = "";
     const attempt = (photoUpload = (async () => {
@@ -628,7 +650,7 @@
     attempt.then((url) => {
       if (photoUpload !== attempt) return;
       photoUrl = url;
-      photoStatus.textContent = "Photo added. It will appear on your card.";
+      photoStatus.textContent = "Photo added. Anyone with the card link can see it.";
     }).catch((err) => {
       if (photoUpload !== attempt) return;
       photoUpload = null;
@@ -664,15 +686,19 @@
         body: JSON.stringify(data),
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || "The card couldn't be written. Try again.");
+      if (!res.ok || !body?.card || typeof body.card !== "object") {
+        throw new Error(body?.error || "The card couldn't be written. Try again.");
+      }
 
+      const card = { ...body.card, theme: THEME_COLORS[body.card.theme] ? body.card.theme : "snow" };
       haveResult = true;
-      setTheme(body.card.theme);
-      renderCardFace(face, body.card);
-      lastUrl = body.url;
-      const shareText = `${body.card.title} ${body.card.emoji} — open your card: ${body.url}`;
+      setTheme(card.theme);
+      renderCardFace(face, card);
+      const rawUrl = typeof body.url === "string" ? body.url : "";
+      lastUrl = /^(https?:\/\/|\/)/.test(rawUrl) ? rawUrl : "";
+      const shareText = `${card.title} ${card.emoji || ""} — open your card: ${lastUrl}`;
       document.getElementById("share").href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-      document.getElementById("open").href = body.url;
+      document.getElementById("open").href = lastUrl || "#";
       document.getElementById("copy").textContent = "Copy link";
       label.textContent = "Your card is ready. Send it, or send again for new wording.";
       stageRight.classList.add("has-result");
@@ -689,11 +715,27 @@
   });
 
   document.getElementById("copy").addEventListener("click", async (event) => {
+    if (!lastUrl) return;
+    const btn = event.currentTarget;
     try {
       await navigator.clipboard.writeText(lastUrl);
-      event.currentTarget.textContent = "Link copied";
+      btn.textContent = "Link copied";
+      setStatus("Card link copied to clipboard.");
     } catch {
-      prompt("Copy this link:", lastUrl);
+      const tmp = document.createElement("textarea");
+      tmp.value = lastUrl;
+      tmp.setAttribute("readonly", "");
+      tmp.className = "sr-only";
+      document.body.append(tmp);
+      tmp.select();
+      const copied = document.execCommand && document.execCommand("copy");
+      tmp.remove();
+      if (copied) {
+        btn.textContent = "Link copied";
+        setStatus("Card link copied to clipboard.");
+      } else {
+        setStatus("Tap Open card to view and share your card link.");
+      }
     }
   });
 
