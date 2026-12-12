@@ -1,0 +1,190 @@
+:root {
+  --indigo: #1B1F4B;
+  --surface: #262B63;
+  --line: #3A3F80;
+  --marigold: #F6A21E;
+  --pink: #E0457B;
+  --leaf: #3FB68B;
+  --text: #FDF7EA;
+  --muted: #B9BBDA;
+  --paper: #FFF8EC;
+  --ink: #2A1E14;
+  --error: #FF8A8A;
+  --display: "Rozha One", Georgia, serif;
+  --body: "Hind", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--indigo);
+  color: var(--text);
+  font: 400 1.0625rem/1.55 var(--body);
+}
+a { color: var(--marigold); }
+:focus-visible { outline: 2px solid var(--marigold); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Scripts */
+.s-en { font-family: var(--body); }
+.s-ta { font-family: "Catamaran", var(--body); }
+.s-hi { font-family: "Hind", var(--body); }
+.s-te { font-family: "Hind Guntur", var(--body); }
+.s-kn { font-family: "Noto Sans Kannada", var(--body); }
+.s-ml { font-family: "Manjari", var(--body); }
+
+/* Wordmark */
+.wordmark {
+  font: 400 1.6rem/1 var(--display);
+  color: var(--marigold);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+.wordmark::after {
+  content: "";
+  width: .55rem; height: .55rem;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 0 3px rgba(224, 69, 123, .25);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 48px; padding: 0 1.4rem;
+  border-radius: 999px; border: 1.5px solid transparent;
+  font: 600 1rem/1 var(--body); text-decoration: none; cursor: pointer;
+  transition: transform .12s ease, background-color .12s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.btn-primary { background: var(--marigold); color: var(--indigo); }
+.btn-primary:hover:not([disabled]) { background: #FFB443; }
+.btn-share { background: var(--leaf); color: var(--indigo); }
+.btn-ghost { background: transparent; color: var(--text); border-color: rgba(253, 247, 234, .7); }
+.btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+/* Card face (from the Google Stitch "Wishwrap Festive" designs): tilted physical card, foil frame,
+   ornate corners, illustration across the top fading into the paper, emblem + label, one-language text. */
+.face {
+  --bg: #0F3D2E; --ink: #FFF4DC; --soft: rgba(255, 244, 220, .9); --title: #E8B84A; --frame: #E8B84A;
+  --texture: radial-gradient(rgba(232, 184, 74, .06) 1px, transparent 0); --texture-size: 16px 16px;
+  --shadow: 4, 6, 20; --mat: #FFF8EC;
+  position: relative; overflow: hidden; display: flex; flex-direction: column;
+  width: 100%; max-width: 350px; min-height: 540px; margin: 0 auto;
+  border-radius: 16px; background-color: var(--bg); background-image: var(--texture); background-size: var(--texture-size);
+  border: 1px solid color-mix(in srgb, var(--frame) 75%, transparent);
+  color: var(--ink);
+  transform: perspective(1200px) rotateY(-2deg) rotateZ(-1deg);
+  box-shadow: 0 30px 65px -12px rgba(var(--shadow), .88), 0 14px 28px -8px rgba(var(--shadow), .65), inset 0 1px 0 color-mix(in srgb, var(--frame) 35%, transparent);
+}
+.face[data-theme="fireworks"] { --bg: #13153A; --texture: radial-gradient(rgba(232, 184, 74, .05) 1px, transparent 0); --shadow: 9, 4, 22; }
+.face[data-theme="lights"] {
+  --bg: #3B0A1E; --title: #F6A21E; --frame: #F6A21E; --shadow: 14, 1, 6;
+  --texture: linear-gradient(45deg, rgba(246, 162, 30, .03) 25%, transparent 25%), linear-gradient(-45deg, rgba(246, 162, 30, .03) 25%, transparent 25%);
+  --texture-size: 18px 18px;
+}
+.face[data-theme="kolam"] {
+  --bg: #FFF1C9; --ink: #3B200B; --soft: #3B200B; --title: #B8430E; --frame: #B8430E; --shadow: 45, 16, 2; --mat: #FFFFFF;
+  --texture: radial-gradient(#B8430E 1.6px, transparent 1.6px); --texture-size: 12px 12px;
+  padding: 10px; border: 0;
+  box-shadow: 0 30px 65px -12px rgba(45, 16, 2, .72), 0 14px 28px -8px rgba(45, 16, 2, .5), inset 0 1px 0 rgba(255, 255, 255, .65);
+}
+.face-panel { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: #FFF1C9; border: 2px solid rgba(184, 67, 14, .8); }
+.face-frame { position: absolute; inset: 8px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--frame) 35%, transparent); pointer-events: none; z-index: 4; }
+.face[data-theme="kolam"] .face-frame { display: none; }
+.face-corner { position: absolute; width: 28px; height: 28px; color: var(--frame); z-index: 4; pointer-events: none; }
+.corner-tl { top: 10px; left: 10px; }
+.corner-tr { top: 10px; right: 10px; transform: scaleX(-1); }
+.corner-bl { bottom: 10px; left: 10px; transform: scaleY(-1); }
+.corner-br { bottom: 10px; right: 10px; transform: scale(-1); }
+.face-panel .face-corner { top: 8px; left: 8px; }
+.face-panel .corner-tr { left: auto; right: 8px; }
+.face-panel .corner-bl { top: auto; bottom: 8px; }
+.face-panel .corner-br { top: auto; left: auto; bottom: 8px; right: 8px; }
+
+.face-art { position: relative; height: 224px; overflow: hidden; flex: none; }
+.face-panel .face-art { height: 216px; }
+.face-art img { width: 100%; height: 100%; object-fit: cover; display: block; animation: drift 18s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+@keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-2%); } }
+.face-art.is-drawn svg { width: 100%; height: 100%; display: block; }
+.face-art-fade { position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(to top, var(--bg-solid, var(--bg)) 0%, transparent 100%); pointer-events: none; }
+.face[data-theme="snow"] { --bg-solid: #0F3D2E; }
+.face[data-theme="fireworks"] { --bg-solid: #13153A; }
+.face[data-theme="lights"] { --bg-solid: #3B0A1E; }
+.face-panel .face-art-fade { --bg-solid: #FFF1C9; height: 56px; }
+/* A few twinkles over the still illustration */
+.face-sparkles { position: absolute; inset: 0; pointer-events: none; }
+.face-sparkles::before, .face-sparkles::after {
+  content: ""; position: absolute; width: 6px; height: 6px; border-radius: 50%;
+  background: radial-gradient(circle, #FFF6DA 0 30%, transparent 70%);
+  box-shadow: 120px 40px 0 -1px #FFF6DA, 230px 18px 0 -2px #FFF6DA, 60px 110px 0 -2px #FFF6DA, 290px 96px 0 -1px #FFF6DA;
+  animation: twinkle-dots 2.8s ease-in-out infinite;
+}
+.face-sparkles::before { top: 22px; left: 18px; }
+.face-sparkles::after { top: 60px; left: 40px; animation-delay: 1.4s; }
+@keyframes twinkle-dots { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+.face[data-theme="kolam"] .face-sparkles { display: none; }
+
+.face-content { position: relative; z-index: 5; flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 8px 24px 24px; }
+.face-panel .face-content { padding: 4px 20px 20px; gap: 6px; }
+.face-top { display: flex; justify-content: space-between; align-items: center; }
+.face-emblem { width: 20px; height: 20px; color: var(--title); fill: none; }
+.face-occasion { font: 500 12px/16px "Hind", var(--body); color: var(--title); }
+.face-to { margin: 4px 0 0; font: 500 15px/24px "Hind", var(--body); color: var(--soft); }
+.face-title { margin: 0; font: 400 30px/38px var(--display); color: var(--title); text-wrap: balance; }
+.face-body { margin: 4px 0 0; font: 500 15px/1.65 "Hind", var(--body); color: var(--ink); }
+.face-body .line { display: block; text-wrap: balance; }
+.face-from { margin: auto 0 0; padding-top: 12px; text-align: right; font: 500 15px/24px "Hind", var(--body); color: var(--title); }
+
+/* Script fonts, sized per the Stitch type tokens */
+.face .s-ta { font-family: "Catamaran", var(--body); }
+.face .s-te { font-family: "Hind Guntur", var(--body); }
+.face .s-kn { font-family: "Noto Sans Kannada", var(--body); }
+.face .s-ml { font-family: "Manjari", var(--body); }
+.face-title.s-ta, .face-title.s-te, .face-title.s-kn { font-size: 24px; line-height: 32px; font-weight: 800; }
+.face-title.s-ml { font-size: 24px; line-height: 32px; font-weight: 700; }
+.face-title.s-hi, .face-title.s-en { font-family: var(--display); font-weight: 400; }
+.face-body.s-ml, .face-to.s-ml, .face-from.s-ml { font-weight: 400; }
+
+/* The sender's own photo, framed like a print tucked into the card */
+.face-photo { position: relative; z-index: 2; margin: -6px auto 12px; width: 90%; transform: rotate(-1.5deg); }
+.face-photo img {
+  display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border: 6px solid var(--mat); border-bottom-width: 20px; border-radius: 2px;
+  box-shadow: 0 0 0 1.5px var(--frame), 0 16px 30px -12px rgba(0, 0, 0, .55);
+  background: var(--mat);
+}
+.face-photo::after {
+  content: ""; position: absolute; top: -9px; left: 50%; width: 84px; height: 20px; margin-left: -42px;
+  background: color-mix(in srgb, var(--frame) 70%, transparent); transform: rotate(3deg); opacity: .85;
+}
+
+/* Illustration motion */
+.art .swing { transform-box: fill-box; transform-origin: 50% 0; animation: swing var(--d, 3.6s) ease-in-out infinite alternate; }
+@keyframes swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.art .twinkle { transform-box: fill-box; transform-origin: center; animation: twinkle 2.4s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .25; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+.art .flake { animation: flake 6s linear infinite; }
+@keyframes flake { from { transform: translate(0, 0); } to { transform: translate(var(--x, 0), 200px); } }
+.art .burst { transform-box: fill-box; transform-origin: center; animation: burst 2.6s ease-out infinite; }
+@keyframes burst { 0% { transform: scale(.1); opacity: 0; } 12% { opacity: 1; } 70% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.12); opacity: 0; } }
+.art .confetti { transform-box: fill-box; transform-origin: center; animation: confetti 5s linear infinite; }
+@keyframes confetti { from { transform: translateY(0) rotate(0); } to { transform: translateY(210px) rotate(540deg); } }
+.art .spin { transform-origin: 200px 104px; animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.art .rise { animation: rise 2.5s ease-out infinite; opacity: 0; }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .95; } 100% { transform: translateY(-40px); opacity: 0; } }
+.art .sway { transform-origin: 200px 0; animation: sway 4.5s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+.art .flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker .9s ease-in-out infinite alternate; }
+@keyframes flicker { 0% { transform: scale(1, 1) skewX(0); } 50% { transform: scale(.92, 1.08) skewX(2deg); } 100% { transform: scale(1.04, .94) skewX(-2deg); } }
+.art .glow { animation: glow 1.8s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: .6; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

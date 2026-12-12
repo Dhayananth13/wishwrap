@@ -1,0 +1,12 @@
+agent/
+tests/
+docs/
+AGENTS.md
+CHANGELOG.md
+dev-server.js
+.env*
+node_modules/
+.uploads/
+.venv/
+.claude/
+.vscode/

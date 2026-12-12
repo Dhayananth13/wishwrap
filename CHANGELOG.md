@@ -1,0 +1,25 @@
+# Changelog
+
+Each shipped version gets an entry. Merry Shipmas scores progress across versions and changes made from peer feedback.
+
+## v1 deploy — Sat 12 Dec 2026
+- Checked before deploy: 18/18 JS tests, 6/6 agent tests (Python 3.12 + uagents), maker and card pages at 390 px and 1280 px in mock mode, no console errors, broken-link page shows
+- `.venv/` (local Python for agent tests) kept out of git and Vercel; `.claude/` kept out of Vercel
+
+## v1 — Sat 12 Dec 2026 — Cards
+- Voice input: speak your message in English, Tamil, Hindi, Telugu, Kannada or Malayalam (mixing is fine); occasion, language and tone are inferred, with optional fine-tuning
+- Card designs from Google Stitch: tilted foil-framed cards with corner flourishes, festival textures (gold emboss, kolam-dot border, silk weave), Stitch illustrations, emblems and type; the card page, action dock and kraft envelope with 3D wax seal follow the Stitch screens
+- New page design after a Dribbble landing-page reference: full-bleed festival scenes (snowy pines, New Year skyline, Pongal paddy fields, festive village lights) that switch with the occasion dock, a white hero panel, a floating "Your wish" card, and a stacked live preview; the card page uses the same scenes
+- Your own photo: add a picture from your phone; it's resized in the browser (location data removed) and shown on the card as a framed print
+- One language per card: title, message, names and labels all in the chosen language and script
+- Card audio: festival music synthesized in the browser (Christmas bells, New Year sparkle, Pongal veena in raga Mohanam, temple bells), music toggle, and Read aloud in the card's language
+- Festival cards: each occasion has its own animated illustration (Christmas baubles and garland, New Year 2027 fireworks, Pongal pot and sugarcane, marigold thoranam and diyas)
+- Card maker: to/from, occasion (Christmas, New Year, Pongal/Sankranti, Season's greetings), card language (English, Tamil, Hindi, Telugu, Kannada or Malayalam), tone
+- Greetings written by open models on Nebius Token Factory, with automatic fallback between models
+- Card page: sealed envelope that opens into the card; four animated themes (snow, fireworks, kolam, lights); WhatsApp share; "Make your own"
+- Wishwrap agent on Agentverse (Agent Chat Protocol), usable from ASI:One, with revisions ("now in Hindi")
+- No database: the card lives in its link
+
+## Planned
+- v2 — My 2026 Wrapped: turn your year's highlights into an animated story
+- v3 — Changes from peer feedback (2/2/1 gate)

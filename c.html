@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A card for you · Wishwrap</title>
+<meta name="description" content="Someone sent you a festive card. Tap to open it.">
+<meta property="og:title" content="You have a festive card 💌">
+<meta property="og:description" content="Tap to open it, then make one of your own.">
+<meta name="theme-color" content="#1B1F4B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600&family=Catamaran:wght@500;700;800&family=Hind+Guntur:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;800&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  /* Recipient screen, from the Google Stitch "Wishwrap Festive" designs */
+  body { min-height: 100dvh; overflow-x: hidden; color: #FFF4DC; font-family: "Hind", var(--body); }
+  body[data-theme="snow"] { background: linear-gradient(180deg, #1B1F4B 0%, #13173E 55%, #0E1236 100%); }
+  body[data-theme="fireworks"] { background: linear-gradient(180deg, #22103A 0%, #190B2E 58%, #120721 100%); }
+  body[data-theme="kolam"] { background: linear-gradient(180deg, #5C2906 0%, #9E4B0A 45%, #C9760B 100%); }
+  body[data-theme="lights"] { background: linear-gradient(180deg, #290615 0%, #1C040E 55%, #120208 100%); }
+  .backdrop { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  body[data-theme="kolam"] .backdrop { background-image: radial-gradient(rgba(255, 241, 201, .15) 1.2px, transparent 1.2px); background-size: 24px 24px; }
+  .glow { position: absolute; top: 46%; left: 50%; width: 340px; height: 420px; transform: translate(-50%, -50%); border-radius: 50%; filter: blur(48px); opacity: .25; background: radial-gradient(circle, var(--glow, #E8B84A) 0%, transparent 72%); }
+  body[data-theme="lights"], body[data-theme="kolam"] { --glow: #F6A21E; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(18px); animation: orb 7s ease-in-out infinite; }
+  @keyframes orb { 0%, 100% { transform: translateY(0) scale(1); opacity: .3; } 50% { transform: translateY(-14px) scale(1.1); opacity: .55; } }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  .screen { position: relative; z-index: 1; max-width: 430px; min-height: 100dvh; margin: 0 auto; padding: 16px 20px 18px; display: flex; flex-direction: column; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding-top: 4px; }
+  .wordmark { font: 400 26px/30px "Rozha One", serif; letter-spacing: -.25px; color: #F6A21E; text-decoration: none; display: inline-flex; align-items: baseline; gap: 2px; }
+  .wordmark::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #E64980; margin-bottom: 2px; box-shadow: none; }
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    border-radius: 999px; border: 1px solid rgba(255, 244, 220, .3); background: rgba(19, 21, 58, .5); color: #FFF4DC;
+    padding: 6px 12px; font: 500 12px/16px "Hind", sans-serif; cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: border-color .12s ease-out;
+  }
+  .pill:hover { border-color: rgba(255, 244, 220, .6); }
+  .pill svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+  .pill[hidden] { display: none; }
+  #read[aria-pressed="true"] { background: #FFF4DC; color: #1B1F4B; }
+
+  .stage { flex: 1; display: grid; place-items: center; padding: 12px 0; }
+  .stage > * { grid-area: 1 / 1; }
+
+  /* Sealed envelope: deckled kraft paper, V-flap, 3D wax seal */
+  .envelope {
+    position: relative; width: min(332px, 88vw); height: 256px; border: 0; padding: 0; cursor: pointer; background: none;
+    perspective: 1000px; transition: transform .6s cubic-bezier(.5, 0, .2, 1) .5s, opacity .4s ease .7s;
+  }
+  .env-body {
+    position: absolute; inset: 0; border-radius: 16px; overflow: hidden;
+    background-color: #F2E2C4; border: 1px solid #DFC9A3;
+    background-image: radial-gradient(rgba(139, 98, 52, .09) 1px, transparent 0), radial-gradient(rgba(92, 60, 26, .06) 1px, transparent 0);
+    background-size: 14px 14px; background-position: 0 0, 7px 7px;
+    transform: rotateX(2deg) rotateZ(-1.5deg);
+    box-shadow: 0 28px 60px -12px rgba(5, 7, 24, .85), 0 12px 24px -8px rgba(5, 7, 24, .6), 0 0 48px rgba(246, 162, 30, .08);
+    transition: transform .42s cubic-bezier(.2, 0, 0, 1);
+  }
+  .envelope:hover .env-body { transform: rotateX(2deg) rotateZ(-1.5deg) scale(1.015); }
+  .env-body svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 126px; transform-origin: top center; z-index: 2;
+    background: #EAD6B3; clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transition: transform .55s cubic-bezier(.4, 0, .2, 1);
+  }
+  .seal {
+    position: absolute; left: 50%; top: 116px; width: 64px; height: 64px; margin: -32px 0 0 -32px; z-index: 3;
+    border-radius: 50%; display: grid; place-items: center; border: 2px solid rgba(230, 73, 128, .5);
+    background: radial-gradient(circle at 32% 30%, #D93B72 0%, #B52459 45%, #8F1743 85%, #6B0E30 100%);
+    box-shadow: 0 6px 14px rgba(59, 32, 11, .42), inset 0 2px 4px rgba(255, 220, 232, .35), inset 0 -3px 6px rgba(90, 8, 38, .65);
+    transition: transform .35s ease, opacity .3s ease;
+  }
+  .seal span {
+    width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255, 244, 220, .3); display: grid; place-items: center;
+    font: 800 26px/1 "Catamaran", "Rozha One", sans-serif; color: #FFF4DC; text-shadow: 0 1px 2px rgba(90, 8, 38, .7);
+  }
+  .env-for { position: absolute; inset: auto 16px 28px; z-index: 3; text-align: center; color: #3B200B; font: 400 26px/32px "Rozha One", serif; }
+  .env-for.s-ta { font: 800 24px/32px "Catamaran", sans-serif; }
+  .env-for.s-te { font: 700 24px/32px "Hind Guntur", sans-serif; }
+  .env-for.s-kn { font: 800 24px/32px "Noto Sans Kannada", sans-serif; }
+  .env-for.s-ml { font: 700 24px/32px "Manjari", sans-serif; }
+  .env-hint { position: absolute; left: 0; right: 0; bottom: -44px; text-align: center; color: #D8C3AE; font: 500 12px/16px "Hind", sans-serif; letter-spacing: .02em; }
+
+  .card-wrap { width: 100%; opacity: 0; transform: translateY(60px) scale(.96); pointer-events: none; transition: opacity .5s ease .7s, transform .7s cubic-bezier(.2, .8, .2, 1) .7s; }
+  .face-body .line { opacity: 0; transform: translateY(8px); }
+  .stage.open .flap { transform: rotateX(180deg); }
+  .stage.open .seal { transform: scale(.4); opacity: 0; }
+  .stage.open .envelope { transform: translateY(110vh); opacity: 0; pointer-events: none; }
+  .stage.open .card-wrap { opacity: 1; transform: none; pointer-events: auto; }
+  .stage.open .face-body .line { animation: line-in .5s ease forwards; animation-delay: calc(1.25s + var(--i) * .18s); }
+  @keyframes line-in { to { opacity: 1; transform: none; } }
+  .stage { overflow: clip; }
+
+  /* Action dock */
+  .dock { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 4px; opacity: 0; transition: opacity .4s ease 2.2s; }
+  .stage.open ~ .dock { opacity: 1; }
+  .dock-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .pill.whatsapp { background: #3FB68B; color: #002115; border-color: transparent; box-shadow: 0 4px 10px rgba(0, 0, 0, .25); }
+  .make { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #F6A21E; color: #2A1700; padding: 8px 20px; font: 600 13px/18px "Hind", sans-serif; text-decoration: none; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); transition: transform .12s ease-out; }
+  .make:hover { transform: scale(1.02); }
+
+  .broken { text-align: center; max-width: 30rem; background: rgba(255, 244, 220, .96); color: #3B200B; padding: 28px 24px; border-radius: 20px; }
+  .broken h1 { font: 400 1.9rem/1.1 "Rozha One", serif; margin: 0 0 .6rem; }
+  .broken p { color: #5A4330; margin: 0 0 1.4rem; }
+
+  @media (prefers-reduced-motion: reduce) { .face-body .line { opacity: 1; transform: none; } .orb { animation: none; } }
+</style>
+</head>
+<body data-theme="snow">
+<div class="backdrop" aria-hidden="true" id="backdrop"><div class="glow"></div></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="screen">
+  <header class="topbar">
+    <a class="wordmark" href="/">wishwrap</a>
+    <button class="pill" id="music" type="button" aria-pressed="true" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>
+      <span id="music-label">Music on</span>
+    </button>
+  </header>
+
+  <main class="stage" id="stage">
+    <button class="envelope" id="envelope" type="button" aria-describedby="env-hint">
+      <span class="env-body">
+        <svg viewBox="0 0 332 256" preserveAspectRatio="none" aria-hidden="true">
+          <rect x="6" y="6" width="320" height="244" rx="10" fill="none" stroke="#C8AC7D" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 2"/>
+          <path d="M0 256 L124 148" stroke="#C8AC7D" stroke-opacity=".35" stroke-width="1"/>
+          <path d="M332 256 L208 148" stroke="#C8AC7D" stroke-opacity=".35" stroke-width="1"/>
+        </svg>
+        <span class="flap" aria-hidden="true"></span>
+        <span class="seal" aria-hidden="true"><span id="seal">W</span></span>
+        <span class="env-for" id="env-for">A card for you</span>
+      </span>
+      <span class="env-hint" id="env-hint">Tap to open</span>
+    </button>
+    <div class="card-wrap" aria-live="polite">
+      <article class="face" id="face"></article>
+    </div>
+  </main>
+
+  <nav class="dock" id="actions" aria-label="Card actions">
+    <div class="dock-row">
+      <a class="pill whatsapp" id="share" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.03 2C6.5 2 2 6.5 2 12.03c0 1.77.46 3.5 1.34 5.02L2 22l5.08-1.33a9.98 9.98 0 0 0 4.95 1.31h.01c5.53 0 10.03-4.5 10.03-10.03S17.56 2 12.03 2Zm5.84 14.24c-.25.7-1.44 1.34-1.99 1.41-.51.07-1.15.1-1.85-.12-.43-.14-.98-.32-1.69-.62-2.98-1.29-4.92-4.3-5.07-4.5-.15-.2-1.21-1.61-1.21-3.07s.76-2.18 1.03-2.48c.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.85 2.08.92 2.23.08.15.13.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.18.3.78 1.29 1.67 2.09 1.15 1.02 2.11 1.34 2.41 1.49.3.15.48.13.65-.07.18-.2.75-.87.95-1.17.2-.3.4-.25.67-.15.28.1 1.74.82 2.04.97.3.15.5.22.57.35.08.12.08.72-.17 1.42Z"/></svg>
+        Share on WhatsApp
+      </a>
+      <button class="pill" id="read" type="button" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4ZM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6Z"/></svg>
+        <span id="read-label">Read aloud</span>
+      </button>
+      <button class="pill" id="replay" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8Z"/></svg>
+        Replay
+      </button>
+    </div>
+    <a class="make" href="/">Make your own</a>
+  </nav>
+</div>
+
+<script type="module">
+  import { decodeCard, renderCardFace, startTheme, LABELS } from "/assets/card.js";
+  import { createMusic, findVoice, speak, voicesReady } from "/assets/sound.js";
+
+  const stage = document.getElementById("stage");
+  const backdrop = document.getElementById("backdrop");
+  const card = decodeCard(location.hash);
+
+  // Soft coloured orbs behind the card, per festival (Stitch backdrops).
+  const ORBS = {
+    fireworks: [["8%", "4%", 112, "rgba(232,184,74,.35)", 5], ["16%", "auto", 128, "rgba(230,73,128,.32)", 6.5, "-6%"], ["auto", "-4%", 96, "rgba(63,182,139,.25)", 7, null, "18%"]],
+    lights: [["10%", "6%", 96, "rgba(246,162,30,.45)", 6], ["22%", "auto", 64, "rgba(232,184,74,.4)", 7.5, "8%"], ["auto", "10%", 112, "rgba(246,162,30,.35)", 8, null, "14%"], ["auto", "auto", 80, "rgba(232,184,74,.38)", 6.8, "6%", "22%"]],
+  };
+  function addOrbs(theme) {
+    (ORBS[theme] || []).forEach(([top, left, size, color, dur, right, bottom], i) => {
+      const o = document.createElement("div");
+      o.className = "orb";
+      Object.assign(o.style, { top, left, width: `${size}px`, height: `${size}px`, background: `radial-gradient(circle, ${color} 0%, transparent 70%)`, animationDuration: `${dur}s`, animationDelay: `${i * 0.9}s` });
+      if (right) o.style.right = right;
+      if (bottom) o.style.bottom = bottom;
+      backdrop.append(o);
+    });
+  }
+
+  if (!card) {
+    stage.innerHTML = '<div class="broken"><h1>This card link is incomplete</h1><p>Part of the link may have been cut off when it was copied. Ask the sender to share it again, or make a card of your own.</p><a class="make" href="/">Make a card</a></div>';
+    document.getElementById("actions").remove();
+    startTheme(document.getElementById("sky"), "snow");
+  } else {
+    document.body.dataset.theme = card.theme;
+    addOrbs(card.theme);
+    startTheme(document.getElementById("sky"), card.theme);
+    renderCardFace(document.getElementById("face"), card);
+
+    const EL = LABELS[card.language] || LABELS.en;
+    const forLine = card.to ? EL.forName(card.to) : EL.forYou;
+    const envFor = document.getElementById("env-for");
+    envFor.textContent = forLine;
+    envFor.lang = card.language;
+    envFor.classList.add(`s-${card.language}`);
+    document.getElementById("env-hint").textContent = EL.tap;
+    const initial = [...(card.to || card.from || "W").trim()][0] || "W";
+    const seal = document.getElementById("seal");
+    seal.textContent = initial.toUpperCase();
+    seal.lang = card.language;
+    document.title = `${forLine} · Wishwrap`;
+
+    // Audio: festival music starts on the tap that opens the envelope (browsers need a tap first).
+    const music = createMusic(card.theme);
+    const musicBtn = document.getElementById("music");
+    const musicLabel = document.getElementById("music-label");
+    let musicWanted = true;
+    const setMusic = (on) => {
+      musicWanted = on;
+      on ? music.start() : music.stop();
+      musicBtn.setAttribute("aria-pressed", String(on));
+      musicLabel.textContent = on ? "Music on" : "Music off";
+    };
+    musicBtn.addEventListener("click", () => setMusic(!musicWanted));
+
+    // Read aloud in the card's language, if this phone has a voice for it.
+    const readBtn = document.getElementById("read");
+    const readLabel = document.getElementById("read-label");
+    const end = (t) => (/[.!?,।]$/.test(t) ? t : `${t}.`);
+    const spoken = [card.to && EL.dear(card.to), card.title, ...card.message.split("\n"), card.from && EL.love(card.from)]
+      .filter(Boolean).map((t) => end(t.trim())).join(" ");
+    voicesReady().then(() => { if (findVoice(card.language)) readBtn.hidden = false; });
+    readBtn.addEventListener("click", () => {
+      if (readBtn.getAttribute("aria-pressed") === "true") { speechSynthesis.cancel(); return; }
+      speak(spoken, card.language, {
+        onstart: () => { readBtn.setAttribute("aria-pressed", "true"); readLabel.textContent = "Stop reading"; music.duck(true); },
+        onend: () => { readBtn.setAttribute("aria-pressed", "false"); readLabel.textContent = "Read aloud"; music.duck(false); },
+      });
+    });
+
+    const open = () => {
+      stage.classList.add("open");
+      musicBtn.hidden = false;
+      if (musicWanted) setMusic(true);
+    };
+    document.getElementById("envelope").addEventListener("click", open);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // No tap yet, so no autoplay: show the card and let the person turn music on.
+      stage.classList.add("open");
+      musicBtn.hidden = false;
+      setMusic(false);
+    }
+
+    document.getElementById("replay").addEventListener("click", () => {
+      stage.classList.remove("open");
+      void stage.offsetWidth;
+      setTimeout(open, 350);
+    });
+
+    const text = `${card.title} ${card.emoji || ""} — open your card: ${location.href}`;
+    document.getElementById("share").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }
+</script>
+</body>
+</html>

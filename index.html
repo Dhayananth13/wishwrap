@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wishwrap · Say it in your language, we'll wrap it in a card</title>
+<meta name="description" content="Speak or type a wish in English, Tamil, Hindi, Telugu, Kannada or Malayalam. Wishwrap writes a festival card with music and your photo, ready for WhatsApp.">
+<meta property="og:title" content="Wishwrap · Festival cards in your language">
+<meta property="og:description" content="Speak your wish. Get an animated festival card with music, in one tap to WhatsApp.">
+<meta name="theme-color" content="#101B45">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Rozha+One&family=Hind:wght@400;500;600&family=Catamaran:wght@500;700;800&family=Hind+Guntur:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;800&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+  :root { --ui: "Inter Tight", "Hind", system-ui, sans-serif; --accent: #C8323C; --accent-ink: #fff; --glow: #AFC3F0; --dark: #111111; }
+  body { background: #0E1430; font-family: var(--ui); color: #111; }
+
+  /* Frame: full-bleed festival scene inside a rounded, frosted border */
+  .frame {
+    position: relative; margin: 14px; min-height: calc(100dvh - 28px);
+    border-radius: 34px; overflow: hidden; isolation: isolate;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 30px 80px -30px rgba(0,0,0,.6);
+  }
+  .frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 10px solid rgba(255,255,255,.18); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); pointer-events: none; z-index: 3; }
+  .scene { position: absolute; inset: 0; z-index: -2; }
+  .scene > div { position: absolute; inset: 0; transition: opacity .9s ease; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+  .frame-inner {
+    display: grid; gap: 22px; padding: 22px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 1180px) {
+    .frame-inner { grid-template-columns: minmax(420px, 520px) minmax(0, 1fr); min-height: calc(100dvh - 28px); padding: 28px; }
+  }
+
+  /* Left: white hero panel */
+  .panel {
+    background: #fff; border-radius: 26px; padding: 22px 26px 26px;
+    display: flex; flex-direction: column; gap: 28px;
+    box-shadow: 0 20px 50px -25px rgba(0,0,0,.45);
+  }
+  .nav { display: flex; align-items: center; gap: 18px; }
+  .logo { display: inline-flex; align-items: center; gap: 9px; font: 700 1.25rem/1 var(--ui); color: #111; text-decoration: none; letter-spacing: -.02em; }
+  .logo-mark { width: 26px; height: 26px; border-radius: 8px; background: var(--accent); position: relative; transition: background .6s; }
+  .logo-mark::before, .logo-mark::after { content: ""; position: absolute; background: #fff; border-radius: 2px; }
+  .logo-mark::before { left: 11px; top: 4px; width: 4px; height: 18px; }
+  .logo-mark::after { left: 4px; top: 11px; width: 18px; height: 4px; }
+  .nav-links { display: none; gap: 18px; margin-left: 10px; }
+  .nav-links a { color: #333; text-decoration: none; font-size: .9rem; font-weight: 500; white-space: nowrap; }
+  .nav-links a:hover { color: #000; }
+  .nav-cta { white-space: nowrap; margin-left: auto; background: var(--dark); color: #fff; border: 0; border-radius: 999px; padding: 0 18px; min-height: 42px; font: 600 .92rem/1 var(--ui); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+  @media (min-width: 640px) { .nav-links { display: flex; } }
+
+  .hero { margin-top: auto; }
+  .hero h1 { margin: 0; font: 700 clamp(2.5rem, 4.6vw, 3.9rem)/1 var(--ui); letter-spacing: -.045em; color: #0F0F0F; text-wrap: balance; }
+  .hero h1 .accent { color: var(--accent); transition: color .6s; }
+  .hero h1 .spark { display: inline-block; width: .55em; height: .55em; margin-right: .08em; vertical-align: .08em; }
+  .hero p { margin: 18px 0 0; max-width: 30rem; color: #2B2B2B; font-size: 1.02rem; line-height: 1.5; }
+  .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 28px; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 14px; padding: 7px 7px 7px 22px; min-height: 56px;
+    border: 0; border-radius: 999px; background: var(--accent); color: var(--accent-ink);
+    font: 600 1rem/1 var(--ui); cursor: pointer; transition: background .6s, transform .12s;
+  }
+  .cta:active { transform: translateY(1px); }
+  .cta .icon { width: 42px; height: 42px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+  .cta .icon svg { width: 20px; height: 20px; fill: var(--accent); transition: fill .6s; }
+  .link-btn { background: none; border: 0; padding: 6px 0; font: 600 .98rem/1 var(--ui); color: #111; cursor: pointer; text-decoration: none; }
+  .link-btn:hover { text-decoration: underline; }
+
+  .scripts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: auto; }
+  .scripts > div:last-child { min-width: 9rem; }
+  .scripts small { display: block; }
+  .bubbles { display: flex; }
+  .bubbles span {
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: #F2F2F2; border: 2px solid #fff; margin-left: -9px; font-weight: 700; font-size: .95rem; color: #222;
+  }
+  .bubbles span:first-child { margin-left: 0; background: var(--accent); color: #fff; transition: background .6s; }
+  .scripts strong { display: block; font-size: .98rem; }
+  .scripts small { color: #777; font-size: .85rem; }
+
+  /* Right: floating pieces over the scene */
+  .stage-right { position: relative; display: grid; gap: 22px; align-content: start; }
+  @media (min-width: 1180px) {
+    .stage-right { grid-template-columns: minmax(0, 360px) minmax(0, 380px); justify-content: center; align-items: start; padding-top: 30px; padding-bottom: 90px; }
+  }
+  @media (min-width: 760px) and (max-width: 1179px) {
+    .stage-right { grid-template-columns: 1fr 1fr; align-items: start; }
+  }
+
+  .stack { position: relative; max-width: 360px; width: 100%; justify-self: center; }
+  .stack-back {
+    position: absolute; inset: 18px -14px -10px 20px; border-radius: 10px;
+    background: rgba(255,255,255,.35); backdrop-filter: blur(6px);
+    transform: rotate(5deg); box-shadow: 0 20px 40px -20px rgba(0,0,0,.5);
+  }
+  .stack .face { position: relative; z-index: 1; }
+  .stack-badge {
+    position: absolute; top: -14px; left: -14px; z-index: 5; width: 40px; height: 40px; border-radius: 50%;
+    background: #fff; display: grid; place-items: center; box-shadow: 0 6px 16px rgba(0,0,0,.25); font-size: 1.1rem;
+  }
+  .preview-label { position: relative; z-index: 4; margin: 14px 0 0; text-align: center; color: #fff; font-size: .9rem; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+  .stack.loading .face { opacity: .5; }
+  .stack.done .face { animation: land .5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes land { from { transform: perspective(1200px) translateY(16px) rotate(-4deg); opacity: 0; } to { transform: perspective(1200px) rotateY(-2deg) rotateZ(-1deg); opacity: 1; } }
+
+  /* "Your wish" card, like a chat brief */
+  .brief {
+    position: relative; background: #fff; border-radius: 22px; padding: 18px 18px 14px;
+    box-shadow: 0 24px 50px -24px rgba(0,0,0,.55); width: 100%; max-width: 380px; justify-self: center;
+  }
+  @media (min-width: 1180px) { .brief { margin-top: 120px; } }
+  .brief-avatar {
+    position: absolute; top: -16px; left: -16px; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--accent); display: grid; place-items: center; box-shadow: 0 0 0 4px rgba(255,255,255,.7); transition: background .6s;
+  }
+  .brief-avatar svg { width: 20px; height: 20px; fill: #fff; }
+  .brief h2 { margin: 0; font: 700 .95rem/1.2 var(--ui); }
+  .brief .sub { margin: 4px 0 10px; color: #6B6B6B; font-size: .86rem; }
+  .brief textarea {
+    width: 100%; min-height: 108px; resize: vertical; border: 0; outline: 0; padding: 10px 0;
+    font: 400 1rem/1.5 var(--ui); color: #111; background: transparent;
+  }
+  .brief textarea::placeholder { color: #A0A0A0; }
+  .brief:focus-within { box-shadow: 0 0 0 2px var(--accent), 0 24px 50px -24px rgba(0,0,0,.55); }
+  .brief-bar { display: flex; align-items: center; gap: 6px; border-top: 1px solid #EEE; padding-top: 10px; }
+  .tool {
+    width: 40px; height: 40px; border-radius: 12px; border: 0; background: #F3F3F3; color: #222;
+    display: grid; place-items: center; cursor: pointer; flex: none;
+  }
+  .tool svg { width: 19px; height: 19px; fill: currentColor; }
+  .tool:hover { background: #E9E9E9; }
+  .speak-lang select {
+    height: 40px; border-radius: 12px; border: 0; background: #F3F3F3; padding: 0 8px; font: 500 .88rem/1 var(--ui); color: #222; max-width: 112px;
+  }
+  .spacer { flex: 1; }
+  .mic { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #F3F3F3; color: var(--accent); display: grid; place-items: center; cursor: pointer; }
+  .mic svg { width: 21px; height: 21px; fill: currentColor; }
+  .mic[aria-pressed="true"] { background: var(--accent); color: #fff; animation: listening 1.4s ease-out infinite; }
+  @keyframes listening { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+  .send { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--dark); color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .send svg { width: 19px; height: 19px; fill: currentColor; }
+  .send[disabled] { opacity: .5; cursor: progress; }
+  .send.busy svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .mic[hidden], .speak-lang[hidden], .tool[hidden] { display: none; }
+  .status { margin: 8px 2px 0; min-height: 1.2em; font-size: .85rem; color: #6B6B6B; }
+  .status.error { color: #C62828; }
+
+  .photo-chosen { display: flex; align-items: center; gap: 10px; padding: 8px; margin-bottom: 8px; border-radius: 12px; background: #F6F6F6; }
+  .photo-chosen[hidden] { display: none; }
+  .photo-chosen img { width: 44px; height: 44px; border-radius: 9px; object-fit: cover; }
+  .photo-chosen span { flex: 1; font-size: .86rem; color: #555; }
+  .photo-remove { background: none; border: 0; color: var(--accent); font: 600 .86rem/1 var(--ui); cursor: pointer; padding: 6px; }
+
+  .details { border-top: 1px solid #EEE; margin-top: 4px; }
+  .details summary { cursor: pointer; padding: 10px 0; font-weight: 600; font-size: .9rem; color: #333; }
+  .details-body { display: grid; gap: 14px; padding-bottom: 10px; }
+  .details .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .details label.field { display: grid; gap: 5px; font-size: .82rem; font-weight: 600; color: #444; }
+  .details input[type="text"] { height: 40px; border-radius: 10px; border: 1px solid #E2E2E2; padding: 0 10px; font: 400 .95rem/1 var(--ui); }
+  .details input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .details legend { font-size: .82rem; font-weight: 600; color: #444; margin-bottom: 6px; padding: 0; }
+  .details fieldset { border: 0; margin: 0; padding: 0; }
+  .details .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .details .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .details .chip span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border-radius: 999px; border: 1px solid #E2E2E2; font-size: .86rem; cursor: pointer; color: #222; background: #fff; }
+  .details .chip input:checked + span { background: #111; color: #fff; border-color: #111; }
+  .details .chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .photo-note { margin: 0; font-size: .78rem; color: #888; }
+
+  .result { display: none; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .stage-right.has-result .result { display: flex; }
+  @media (min-width: 1180px) { .result { grid-column: 2; justify-content: flex-start; margin-top: -8px; } }
+  /* Phones: type or speak first, then pick the festival, then see the card */
+  @media (max-width: 759px) {
+    .brief { order: 1; margin-top: 12px; }
+    .dock { order: 2; }
+    .result { order: 3; }
+    .stack { order: 4; padding: 0 10px; }
+    .panel { gap: 22px; }
+  }
+  .result .btn { min-height: 44px; font-family: var(--ui); font-size: .92rem; }
+  .result .btn-ghost { background: rgba(255,255,255,.92); color: #111; border-color: transparent; }
+
+  /* Occasion dock: switches the whole page theme */
+  .dock {
+    display: flex; gap: 6px; padding: 7px; border-radius: 18px; background: rgba(255,255,255,.88);
+    backdrop-filter: blur(10px); box-shadow: 0 14px 34px -14px rgba(0,0,0,.5); justify-self: center; width: max-content; max-width: 100%;
+  }
+  @media (min-width: 1180px) { .dock { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); } }
+  .dock label { position: relative; }
+  .dock input { position: absolute; opacity: 0; pointer-events: none; }
+  .dock label > span {
+    display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; cursor: pointer; color: #222; transition: background .2s;
+  }
+  .dock label > span svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dock label > span:hover { background: #ECECEC; }
+  .dock input:checked + span { background: var(--dark); color: #fff; }
+  .dock input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dock .sep { width: 1px; background: #DDD; margin: 6px 2px; }
+  .dock .auto-label { font: 700 .74rem/1 var(--ui); color: inherit; }
+
+  /* Below the frame */
+  .below { max-width: 1100px; margin: 0 auto; padding: 56px 28px 40px; color: #E9ECF8; display: grid; gap: 42px; }
+  .below h2 { margin: 0 0 18px; font: 700 2rem/1.05 var(--ui); letter-spacing: -.03em; color: #fff; }
+  .steps { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); counter-reset: step; list-style: none; padding: 0; margin: 0; }
+  .steps li { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 20px; counter-increment: step; }
+  .steps li::before { content: counter(step); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; margin-bottom: 12px; transition: background .6s; }
+  .steps strong { display: block; font-size: 1.05rem; color: #fff; margin-bottom: 4px; }
+  .steps p { margin: 0; color: #B6BCD8; font-size: .95rem; }
+  .chat[hidden] { display: none; }
+  .chat p { margin: 0 0 8px; color: #B6BCD8; }
+  .chat a { color: #fff; font-weight: 600; }
+  footer { color: #8D93B3; font-size: .85rem; }
+</style>
+</head>
+<body data-theme="snow">
+<div class="frame">
+  <div class="scene" id="scene" aria-hidden="true"></div>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <div class="frame-inner">
+    <section class="panel" aria-labelledby="title">
+      <nav class="nav" aria-label="Main">
+        <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span>wishwrap</a>
+        <div class="nav-links">
+          <a href="#how">How it works</a>
+          <a href="#chat" id="nav-chat" hidden>Chat on ASI:One</a>
+        </div>
+        <button class="nav-cta" type="button" id="nav-make">Make a card</button>
+      </nav>
+
+      <div class="hero">
+        <h1 id="title">Say it <span class="accent"><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.6 5.6 3.4 9.7 12 12-8.6 2.3-11.4 6.4-12 12-.6-5.6-3.4-9.7-12-12 8.6-2.3 11.4-6.4 12-12Z"/></svg>in your language,</span> we'll wrap it in a card.</h1>
+        <p>Speak or type in English, Tamil, Hindi, Telugu, Kannada or Malayalam. Wishwrap writes a festival card with music and your photo, and you send it on WhatsApp in one tap.</p>
+        <div class="cta-row">
+          <button class="cta" type="button" id="cta-speak">
+            Speak your wish
+            <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V5a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4Zm7-4a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.9V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.1A7 7 0 0 0 19 11Z"/></svg></span>
+          </button>
+          <a class="link-btn" id="sample-link" href="#" target="_blank" rel="noopener">See a sample card</a>
+        </div>
+      </div>
+
+      <div class="scripts">
+        <div class="bubbles" aria-hidden="true"><span>A</span><span class="s-ta">அ</span><span class="s-hi">अ</span><span class="s-te">అ</span><span class="s-kn">ಅ</span><span class="s-ml">അ</span></div>
+        <div><strong>Six languages</strong><small>one language per card</small></div>
+      </div>
+    </section>
+
+    <section class="stage-right" id="stage-right" aria-label="Make your card">
+      <div class="stack" id="stack" aria-live="polite">
+        <div class="stack-back" aria-hidden="true"></div>
+        <span class="stack-badge" id="stack-badge" aria-hidden="true">🎄</span>
+        <article class="face" id="face"></article>
+        <p class="preview-label" id="preview-label">A sample card. Yours appears here.</p>
+      </div>
+
+      <form class="brief" id="form" novalidate>
+        <span class="brief-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15a4 4 0 0 0 4-4V5a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4Zm7-4a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.9V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.1A7 7 0 0 0 19 11Z"/></svg></span>
+        <h2>Your wish</h2>
+        <p class="sub">Who it's for, from whom, and anything personal.</p>
+        <label for="prompt" class="sr-only">Say or type your wish</label>
+        <textarea id="prompt" name="prompt" maxlength="600" placeholder="A Christmas card for Amma from Priya. She makes the best filter coffee in Madurai."></textarea>
+
+        <div class="photo-chosen" id="photo-chosen" hidden>
+          <img id="photo-thumb" alt="Your photo">
+          <span id="photo-status" aria-live="polite">Adding your photo…</span>
+          <button type="button" class="photo-remove" id="photo-remove">Remove</button>
+        </div>
+
+        <details class="details">
+          <summary>Details <span style="font-weight:400;color:#888">(optional)</span></summary>
+          <div class="details-body">
+            <div class="pair">
+              <label class="field">To<input id="to" name="to" type="text" maxlength="40" placeholder="Amma" autocomplete="off"></label>
+              <label class="field">From<input id="from" name="from" type="text" maxlength="40" placeholder="Priya" autocomplete="off"></label>
+            </div>
+            <fieldset>
+              <legend>Card language</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="language" value="" checked><span>Same as I spoke</span></label>
+                <label class="chip"><input type="radio" name="language" value="en"><span>English</span></label>
+                <label class="chip"><input type="radio" name="language" value="ta"><span class="s-ta" lang="ta">தமிழ்</span></label>
+                <label class="chip"><input type="radio" name="language" value="hi"><span class="s-hi" lang="hi">हिन्दी</span></label>
+                <label class="chip"><input type="radio" name="language" value="te"><span class="s-te" lang="te">తెలుగు</span></label>
+                <label class="chip"><input type="radio" name="language" value="kn"><span class="s-kn" lang="kn">ಕನ್ನಡ</span></label>
+                <label class="chip"><input type="radio" name="language" value="ml"><span class="s-ml" lang="ml">മലയാളം</span></label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Tone</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="tone" value="" checked><span>Auto</span></label>
+                <label class="chip"><input type="radio" name="tone" value="warm"><span>Warm</span></label>
+                <label class="chip"><input type="radio" name="tone" value="funny"><span>Funny</span></label>
+                <label class="chip"><input type="radio" name="tone" value="poetic"><span>Poetic</span></label>
+                <label class="chip"><input type="radio" name="tone" value="formal"><span>Formal</span></label>
+              </div>
+            </fieldset>
+            <p class="photo-note">Photos are saved so the card link can show them. Anyone with the link can see it.</p>
+          </div>
+        </details>
+
+        <div class="brief-bar">
+          <input id="photo-input" type="file" accept="image/*" class="sr-only">
+          <label for="photo-input" class="tool" id="photo-add" title="Add a photo">
+            <span class="sr-only">Add a photo</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+          </label>
+          <label class="speak-lang" title="Language you'll speak in">
+            <span class="sr-only">Language you'll speak in</span>
+            <select id="speak-lang">
+              <option value="en-IN">English</option>
+              <option value="ta-IN">தமிழ்</option>
+              <option value="hi-IN">हिन्दी</option>
+              <option value="te-IN">తెలుగు</option>
+              <option value="kn-IN">ಕನ್ನಡ</option>
+              <option value="ml-IN">മലയാളം</option>
+            </select>
+          </label>
+          <span class="spacer"></span>
+          <button class="mic" id="mic" type="button" aria-pressed="false" aria-label="Speak your wish">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V5a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4Zm7-4a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.9V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.1A7 7 0 0 0 19 11Z"/></svg>
+          </button>
+          <button class="send" id="submit" type="submit" aria-label="Write my card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21.9 12 3.4 3.6 3.4 10l13 2-13 2z"/></svg>
+          </button>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </form>
+
+      <div class="result" id="result">
+        <a class="btn btn-share" id="share" href="#" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
+          Share on WhatsApp
+        </a>
+        <button class="btn btn-ghost" id="copy" type="button">Copy link</button>
+        <a class="btn btn-ghost" id="open" href="#" target="_blank" rel="noopener">Open card</a>
+      </div>
+
+      <div class="dock" role="radiogroup" aria-label="Occasion">
+        <label title="Christmas"><input type="radio" name="occasion" value="christmas" form="form"><span><span class="sr-only">Christmas</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 15.5 9h-2l4 6h-2.5l3.5 5h-13l3.5-5H6.5l4-6h-2z"/><path d="M12 20v2"/></svg></span></label>
+        <label title="New Year"><input type="radio" name="occasion" value="newyear" form="form"><span><span class="sr-only">New Year</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/></svg></span></label>
+        <label title="Pongal / Sankranti"><input type="radio" name="occasion" value="pongal" form="form"><span><span class="sr-only">Pongal or Sankranti</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12c0 5-2.5 9-6 9s-6-4-6-9Z"/><path d="M5.5 9.5h13"/><path d="M8 8c0-2 1.5-3 4-3s4 1 4 3"/></svg></span></label>
+        <label title="Festive greetings"><input type="radio" name="occasion" value="season" form="form"><span><span class="sr-only">Festive greetings</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c2 4 14 4 16 0Z"/><path d="M12 4c2 2.5 2 5 0 7-2-2-2-4.5 0-7Z"/></svg></span></label>
+        <span class="sep" aria-hidden="true"></span>
+        <label title="Auto: from what you said, or the current festival"><input type="radio" name="occasion" value="" form="form" checked><span><span class="auto-label">Auto</span></span></label>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="below">
+  <section id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol class="steps">
+      <li><strong>Say your wish</strong><p>Speak or type in English, Tamil, Hindi, Telugu, Kannada or Malayalam. Mixing languages is fine.</p></li>
+      <li><strong>Get your card</strong><p>An open AI model writes it in one language, on a festival card with music. Add a photo if you like.</p></li>
+      <li><strong>Send it on WhatsApp</strong><p>It opens like a real envelope. Anyone who gets one can make their own.</p></li>
+    </ol>
+  </section>
+  <section class="chat" id="chat" hidden>
+    <h2>Prefer to just ask?</h2>
+    <p>Wishwrap is also an agent on ASI:One. Tell it who the card is for and it sends back the card link.</p>
+    <p><a id="agent-link" href="#" target="_blank" rel="noopener">Chat with Wishwrap on ASI:One</a></p>
+  </section>
+  <footer>Made for Merry Shipmas 2026. Greetings are written by open models on Nebius. Wishwrap doesn't store your words: the whole card lives in its link. Photos you add are stored so the link can show them.</footer>
+</div>
+
+<script type="module">
+  import { renderCardFace, startTheme } from "/assets/card.js";
+  import { sceneSvg, seasonalTheme, THEME_COLORS } from "/assets/scenes.js";
+  import { CONFIG } from "/assets/config.js";
+
+  const OCCASION_THEME = { christmas: "snow", newyear: "fireworks", pongal: "kolam", season: "lights" };
+  const THEME_EMOJI = { snow: "🎄", fireworks: "🎆", kolam: "🌾", lights: "🪔" };
+
+  // Sample cards, one per festival, shown until the person makes their own.
+  const SAMPLES = {
+    snow: { to: "அம்மா", from: "ப்ரியா", occasion: "christmas", language: "ta", theme: "snow", emoji: "☕", title: "காப்பியும் கரோலும் நீங்களும்", message: "இனிய கிறிஸ்துமஸ் வாழ்த்துகள்!\nஉங்கள் சமையலறை காப்பி மணத்தாலும்\nவீடு சிரிப்பாலும் நிறையட்டும்." },
+    fireworks: { to: "टीम", from: "प्रिया", occasion: "newyear", language: "hi", theme: "fireworks", emoji: "🎉", title: "2027 के नाम", message: "नया साल मुबारक हो!\nज़्यादा जीत, कम बग,\nऔर कभी न ख़त्म होने वाली चाय।" },
+    kolam: { to: "Paati", from: "Priya", occasion: "pongal", language: "en", theme: "kolam", emoji: "🌾", title: "Sweet as sakkarai pongal", message: "Happy Pongal, Paati!\nMay the harvest be rich\nand the kolam outside never fade." },
+    lights: { to: "ചേച്ചി", from: "പ്രിയ", occasion: "season", language: "ml", theme: "lights", emoji: "🪔", title: "ഈ ഉത്സവകാലത്തിന് വെളിച്ചം", message: "ഉത്സവ ആശംസകൾ!\nനിങ്ങൾ കൊളുത്തുന്ന ഓരോ ദീപവും\nആരെയെങ്കിലും വീട്ടിലെത്തിക്കട്ടെ." },
+  };
+  const encode = (card) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify({ v: 1, tone: "warm", ...card })))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+  // Whole-page festival theme: scene, particles, accent colours.
+  const scene = document.getElementById("scene");
+  const sky = document.getElementById("sky");
+  const face = document.getElementById("face");
+  let stopSky = null, currentTheme = "", haveResult = false;
+
+  function setTheme(theme) {
+    if (theme === currentTheme) return;
+    currentTheme = theme;
+    document.body.dataset.theme = theme;
+    const c = THEME_COLORS[theme];
+    document.documentElement.style.setProperty("--accent", c.accent);
+    document.documentElement.style.setProperty("--accent-ink", c.accentInk);
+    document.documentElement.style.setProperty("--glow", c.glow);
+    const layer = document.createElement("div");
+    layer.innerHTML = sceneSvg(theme);
+    layer.style.opacity = "0";
+    scene.append(layer);
+    requestAnimationFrame(() => requestAnimationFrame(() => { layer.style.opacity = "1"; }));
+    setTimeout(() => { while (scene.children.length > 1) scene.firstChild.remove(); }, 1000);
+    if (stopSky) stopSky();
+    stopSky = startTheme(sky, theme);
+    document.getElementById("stack-badge").textContent = THEME_EMOJI[theme];
+    if (!haveResult) {
+      renderCardFace(face, SAMPLES[theme]);
+      document.getElementById("sample-link").href = `/c.html#${encode(SAMPLES[theme])}`;
+    }
+  }
+
+  const dockInputs = [...document.querySelectorAll('.dock input[name="occasion"]')];
+  const themeForDock = () => {
+    const v = dockInputs.find((i) => i.checked)?.value || "";
+    return OCCASION_THEME[v] || seasonalTheme();
+  };
+  dockInputs.forEach((i) => i.addEventListener("change", () => setTheme(themeForDock())));
+  setTheme(themeForDock());
+
+  if (CONFIG.agentUrl) {
+    document.getElementById("chat").hidden = false;
+    document.getElementById("nav-chat").hidden = false;
+    document.getElementById("agent-link").href = CONFIG.agentUrl;
+  }
+
+  const form = document.getElementById("form");
+  const submit = document.getElementById("submit");
+  const statusEl = document.getElementById("status");
+  const stack = document.getElementById("stack");
+  const stageRight = document.getElementById("stage-right");
+  const label = document.getElementById("preview-label");
+  const promptEl = document.getElementById("prompt");
+  const setStatus = (text, isError = false) => { statusEl.textContent = text; statusEl.classList.toggle("error", isError); };
+  let lastUrl = "";
+  let spokenLang = "";
+
+  document.getElementById("nav-make").addEventListener("click", () => { form.scrollIntoView({ behavior: "smooth", block: "center" }); promptEl.focus({ preventScroll: true }); });
+
+  // Voice input: the browser's speech recognition, in Indian English and five Indian languages.
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = document.getElementById("mic");
+  const speakLang = document.getElementById("speak-lang");
+  const browserLang = (navigator.language || "en").slice(0, 2);
+  const match = [...speakLang.options].find((o) => o.value.startsWith(browserLang));
+  if (match) speakLang.value = match.value;
+
+  let toggleMic = () => {};
+  if (!Recognition) {
+    mic.hidden = true;
+    speakLang.parentElement.hidden = true;
+  } else {
+    let rec = null;
+    let base = "";
+    const stop = () => { if (rec) rec.stop(); };
+    toggleMic = () => {
+      if (rec) return stop();
+      rec = new Recognition();
+      rec.lang = speakLang.value;
+      rec.continuous = true;
+      rec.interimResults = true;
+      base = promptEl.value.trim() ? promptEl.value.trim() + " " : "";
+      rec.onstart = () => { mic.setAttribute("aria-pressed", "true"); mic.setAttribute("aria-label", "Stop listening"); setStatus("Listening… speak your wish"); };
+      rec.onresult = (event) => {
+        let finalText = "", interim = "";
+        for (const result of event.results) {
+          if (result.isFinal) finalText += result[0].transcript + " ";
+          else interim += result[0].transcript;
+        }
+        promptEl.value = (base + finalText + interim).slice(0, 600);
+        spokenLang = speakLang.value.slice(0, 2);
+      };
+      rec.onerror = (event) => {
+        setStatus({
+          "not-allowed": "Allow microphone access in your browser to speak your wish.",
+          "service-not-allowed": "Allow microphone access in your browser to speak your wish.",
+          "no-speech": "Didn't catch that. Tap the mic and try again.",
+          "audio-capture": "No microphone found. You can type instead.",
+          "network": "Voice needs an internet connection. You can type instead.",
+        }[event.error] || "Voice input stopped. Tap the mic to try again.", true);
+      };
+      rec.onend = () => {
+        mic.setAttribute("aria-pressed", "false");
+        mic.setAttribute("aria-label", "Speak your wish");
+        if (statusEl.textContent.startsWith("Listening")) setStatus(promptEl.value.trim() ? "Got it. Edit if needed, then send." : "");
+        rec = null;
+      };
+      try { rec.start(); } catch { rec = null; }
+    };
+    mic.addEventListener("click", toggleMic);
+    form.addEventListener("submit", stop);
+  }
+
+  document.getElementById("cta-speak").addEventListener("click", () => {
+    form.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (Recognition) toggleMic();
+    else { promptEl.focus({ preventScroll: true }); setStatus("Voice input works in Chrome and Safari. You can type instead."); }
+  });
+
+  // Own photo: resize and re-encode in the browser (drops EXIF, including GPS), then upload.
+  const photoInput = document.getElementById("photo-input");
+  const photoAdd = document.getElementById("photo-add");
+  const photoChosen = document.getElementById("photo-chosen");
+  const photoThumb = document.getElementById("photo-thumb");
+  const photoStatus = document.getElementById("photo-status");
+  let photoUrl = "";
+  let photoUpload = null;
+
+  async function shrink(file, maxSide = 1280) {
+    let bitmap;
+    try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch { throw new Error("This photo format isn't supported. Try a JPG or PNG."); }
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.84);
+  }
+
+  function resetPhoto() {
+    photoUrl = ""; photoUpload = null; photoInput.value = "";
+    photoChosen.hidden = true; photoAdd.hidden = false;
+  }
+  document.getElementById("photo-remove").addEventListener("click", resetPhoto);
+
+  photoInput.addEventListener("change", () => {
+    const file = photoInput.files[0];
+    if (!file) return;
+    photoAdd.hidden = true; photoChosen.hidden = false;
+    photoThumb.src = URL.createObjectURL(file);
+    photoStatus.textContent = "Adding your photo…";
+    photoUrl = "";
+    const attempt = (photoUpload = (async () => {
+      const dataUrl = await shrink(file);
+      const res = await fetch("/api/upload", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dataUrl }) });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "The photo couldn't be saved.");
+      return body.url;
+    })());
+    attempt.then((url) => {
+      if (photoUpload !== attempt) return;
+      photoUrl = url;
+      photoStatus.textContent = "Photo added. It will appear on your card.";
+    }).catch((err) => {
+      if (photoUpload !== attempt) return;
+      photoUpload = null;
+      photoStatus.textContent = err.message;
+    });
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    data.source = "web";
+    if (spokenLang) data.spoken = spokenLang;
+    setStatus("");
+
+    if (!data.prompt.trim() && !data.to.trim()) {
+      setStatus("Say or type who the card is for first.", true);
+      promptEl.focus();
+      return;
+    }
+
+    submit.disabled = true;
+    submit.classList.add("busy");
+    setStatus("Writing your card…");
+    stack.classList.add("loading");
+    stack.classList.remove("done");
+    if (photoUpload && !photoUrl) { try { await photoUpload; } catch {} }
+    if (photoUrl) data.photo = photoUrl;
+
+    try {
+      const res = await fetch("/api/greet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || "The card couldn't be written. Try again.");
+
+      haveResult = true;
+      setTheme(body.card.theme);
+      renderCardFace(face, body.card);
+      lastUrl = body.url;
+      const shareText = `${body.card.title} ${body.card.emoji} — open your card: ${body.url}`;
+      document.getElementById("share").href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+      document.getElementById("open").href = body.url;
+      document.getElementById("copy").textContent = "Copy link";
+      label.textContent = "Your card is ready. Send it, or send again for new wording.";
+      stageRight.classList.add("has-result");
+      stack.classList.add("done");
+      setStatus("Card ready.");
+      if (window.innerWidth < 1180) stack.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      setStatus(err.message === "Failed to fetch" ? "No connection. Check your internet and try again." : err.message, true);
+    } finally {
+      submit.disabled = false;
+      submit.classList.remove("busy");
+      stack.classList.remove("loading");
+    }
+  });
+
+  document.getElementById("copy").addEventListener("click", async (event) => {
+    try {
+      await navigator.clipboard.writeText(lastUrl);
+      event.currentTarget.textContent = "Link copied";
+    } catch {
+      prompt("Copy this link:", lastUrl);
+    }
+  });
+</script>
+</body>
+</html>
