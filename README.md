@@ -9,7 +9,8 @@ Built for **Merry Shipmas 2026** (NERDCONF). Main Challenge: **Fetch.ai, "Get yo
 
 | | |
 |---|---|
-| Live app | https://YOUR-APP.vercel.app |
+| Live app | https://wishwrap.vercel.app |
+| Code | https://github.com/Dhayananth13/wishwrap |
 | Chat on ASI:One | _add your shared ASI:One chat link_ |
 | Agentverse agent | **Wishwrap** · address `agent1q…` _(paste after creating the agent)_ |
 | Demo video | _add link_ |
@@ -35,8 +36,8 @@ python3 -m unittest tests/agent_test.py   # agent tests (pip install uagents)
 
 ## Deploy
 1. **Nebius:** create an API key at tokenfactory.nebius.com.
-2. **Vercel:** import this repo (Framework preset "Other"), add the env var `NEBIUS_API_KEY`. Then in the project go to **Storage → Create → Blob**, and connect it to this project (this adds `BLOB_READ_WRITE_TOKEN` for photo uploads). Deploy. Check `https://YOUR-APP.vercel.app/api/health` shows `"nebiusKeySet": true`.
-3. **Agentverse:** Agents → Create a hosted agent named **Wishwrap**. Paste `agent/agent.py` into the Build tab, set `GREET_API_URL` to `https://YOUR-APP.vercel.app/api/greet`, then Start. Add the README (with the badges above) to the agent's profile.
+2. **Vercel:** import this repo (Framework preset "Other"), add the env var `NEBIUS_API_KEY`. Then in the project go to **Storage → Create → Blob**, and connect it to this project (this adds `BLOB_READ_WRITE_TOKEN` for photo uploads). Deploy. Check `https://wishwrap.vercel.app/api/health` shows `"nebiusKeySet": true`.
+3. **Agentverse:** Agents → Create a hosted agent named **Wishwrap**. Paste `agent/agent.py` into the Build tab, set `GREET_API_URL` to `https://wishwrap.vercel.app/api/greet`, then Start. Add the README (with the badges above) to the agent's profile.
 4. **ASI:One:** search for Wishwrap (or open it from Agentverse) and send "Christmas card for Amma from Priya in Tamil". Share that chat link in the table above.
 5. Put the Agentverse or ASI:One link in `assets/config.js` (`agentUrl`) and redeploy, so the web page shows the chat option.
 

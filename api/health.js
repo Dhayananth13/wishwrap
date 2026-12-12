@@ -5,6 +5,7 @@ export default function handler(req, res) {
   res.status(200).json({
     ok: true,
     nebiusKeySet: Boolean(process.env.NEBIUS_API_KEY),
+    photoStorageConnected: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
     models: modelList(process.env.NEBIUS_MODEL),
   });
 }

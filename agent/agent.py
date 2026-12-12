@@ -24,7 +24,7 @@ from uagents_core.contrib.protocols.chat import (
     chat_protocol_spec,
 )
 
-GREET_API_URL = "https://YOUR-APP.vercel.app/api/greet"  # <- change to your deploy
+GREET_API_URL = "https://wishwrap.vercel.app/api/greet"
 
 LANGUAGE_NAMES = {
     "en": "English",

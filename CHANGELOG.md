@@ -2,6 +2,13 @@
 
 Each shipped version gets an entry. Merry Shipmas scores progress across versions and changes made from peer feedback.
 
+## v1.1 — Sat 12 Dec 2026 — Live audit fixes
+- Card illustrations load at 800 px from Stitch (were 512 px and soft on phones)
+- Agent points at the live API (https://wishwrap.vercel.app/api/greet)
+- `/api/health` also reports whether photo storage (Vercel Blob) is connected
+- Agent profile README for Agentverse with the Innovation Lab and hackathon badges
+- README links to the live app and code
+
 ## v1 deploy — Sat 12 Dec 2026
 - Checked before deploy: 18/18 JS tests, 6/6 agent tests (Python 3.12 + uagents), maker and card pages at 390 px and 1280 px in mock mode, no console errors, broken-link page shows
 - `.venv/` (local Python for agent tests) kept out of git and Vercel; `.claude/` kept out of Vercel
