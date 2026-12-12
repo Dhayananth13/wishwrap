@@ -33,7 +33,9 @@ Other Services: Google Fonts; WhatsApp `wa.me` share links
 - assets/scenes.js — festival page scenes (static SVG), accent colours, date-based Auto festival
 - assets/sound.js — synthesized festival music (Web Audio) and read-aloud (speechSynthesis)
 ### Backend
-- api/greet.js — validate input, rate-limit, call Nebius, return { card, url }
+- api/greet.js — validate input, rate-limit, call Nebius (with Gemini fallback), return { card, url }
+- api/art.js — generate custom-styled festival card illustrations via Gemini (`gemini-3.1-flash-lite-image`) and store them alongside card photos
+- lib/art.js — style prompt builder, Gemini image client call, and image magic-byte validation
 - api/health.js — key present? which models?
 - api/upload.js — validate and store a card photo in Vercel Blob
 - lib/photo.js — photo type/size/magic-byte checks and the allow-list for photo URLs

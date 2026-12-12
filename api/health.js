@@ -38,6 +38,7 @@ export default async function handler(req, res) {
     ok: true,
     nebiusKeySet: Boolean(process.env.NEBIUS_API_KEY),
     geminiFallbackConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() !== "MY_GEMINI_API_KEY"),
+    customArtConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() !== "MY_GEMINI_API_KEY"),
     photoStorageConnected: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
     linq: {
       apiKeySet: Boolean(process.env.LINQ_API_KEY),

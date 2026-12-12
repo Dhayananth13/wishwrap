@@ -2,6 +2,11 @@
 
 Each shipped version gets an entry. Merry Shipmas scores progress across versions and changes made from peer feedback.
 
+## v1.3 — Sat 12 Dec 2026 — Custom card art styles
+- Added a "Card art style" description input with quick-pick style presets (Watercolor, Madhubani, 3D clay, Gold foil, Kalamkari, Paper cut) and instant "Paint style" preview in the maker
+- Added server-side custom card illustration generation (`POST /api/art`, `lib/art.js`) powered by Gemini (`gemini-3.1-flash-lite-image`), stored securely and embedded in shareable `/c.html#...` card links
+- Validated custom artwork URLs across server (`lib/greet.js`) and client (`assets/card.js`) with graceful fallback to default festival illustrations and added `tests/art.test.js`
+
 ## v1.2.2 — Sat 12 Dec 2026 — Quality, security, efficiency & accessibility audit
 - Hardened local server file serving and API dispatch with strict public allow-lists, request body size caps, host/protocol validation (`safeBaseUrl`), security response headers (`nosniff`, `no-store`, `no-referrer`), and updated transitive dependencies (`zod >= 4.6.7`, zero audit advisories)
 - Improved efficiency: paused background canvas animations while tabs are hidden, bounded/pruned in-memory rate-limit tracking, and released image bitmaps and photo object URLs cleanly

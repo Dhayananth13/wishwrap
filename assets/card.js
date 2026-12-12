@@ -37,6 +37,7 @@ export function decodeCard(hash) {
     if (!THEMES.includes(card.theme)) card.theme = "snow";
     if (!SCRIPT_CLASS[card.language]) card.language = "en";
     card.photo = safePhoto(card.photo);
+    card.art = safePhoto(card.art);
     return card;
   } catch {
     return null;
@@ -79,10 +80,12 @@ function svg(markup, className) {
   return s;
 }
 
-// Festival illustration: Stitch image (optionally a local copy first), then the drawn SVG if images fail.
-function artLayer(theme) {
+// Festival illustration: custom generated art first (if present & allowed), then Stitch image, then drawn SVG.
+function artLayer(theme, customArt) {
   const box = el("div", "face-art");
-  const sources = (CARD_ART[theme] || CARD_ART.snow).slice(CONFIG.localCardArt ? 0 : 1);
+  const baseSources = (CARD_ART[theme] || CARD_ART.snow).slice(CONFIG.localCardArt ? 0 : 1);
+  const custom = safePhoto(customArt);
+  const sources = custom ? [custom, ...baseSources] : baseSources;
   const img = document.createElement("img");
   img.alt = "";
   img.decoding = "async";
@@ -119,7 +122,7 @@ export function renderCardFace(container, card) {
   const corner = theme === "kolam" ? CORNER_KOLAM : CORNER;
   ["tl", "tr", "bl", "br"].forEach((pos) => panel.append(svg(corner, `face-corner corner-${pos}`)));
 
-  panel.append(artLayer(theme));
+  panel.append(artLayer(theme, card.art));
 
   const body = el("div", "face-content");
   if (card.photo) {

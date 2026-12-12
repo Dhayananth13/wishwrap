@@ -162,6 +162,22 @@
   .photo-chosen span { flex: 1; font-size: .86rem; color: #555; }
   .photo-remove { background: none; border: 0; color: var(--accent); font: 600 .86rem/1 var(--ui); cursor: pointer; padding: 6px; }
 
+  .style-box { border-top: 1px solid #EEE; padding-top: 10px; margin-bottom: 8px; display: grid; gap: 8px; }
+  .style-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .style-head label { font-size: .84rem; font-weight: 600; color: #333; }
+  .style-reset { background: none; border: 0; color: var(--accent); font: 600 .82rem/1 var(--ui); cursor: pointer; padding: 4px; }
+  .style-reset[hidden] { display: none; }
+  .style-row { display: flex; gap: 6px; }
+  .style-row input { flex: 1; min-width: 0; height: 38px; border-radius: 10px; border: 1px solid #E2E2E2; padding: 0 10px; font: 400 .9rem/1 var(--ui); color: #111; }
+  .style-row input::placeholder { color: #6B6B6B; }
+  .style-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .style-btn { flex: none; height: 38px; padding: 0 13px; border-radius: 10px; border: 0; background: #111; color: #fff; font: 600 .84rem/1 var(--ui); cursor: pointer; white-space: nowrap; }
+  .style-btn[disabled] { opacity: .5; cursor: progress; }
+  .style-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+  .style-chip { min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid #E2E2E2; background: #fff; color: #222; font: 500 .8rem/1 var(--ui); cursor: pointer; }
+  .style-chip:hover { background: #F5F5F5; }
+  .style-chip[aria-pressed="true"] { background: #111; color: #fff; border-color: #111; }
+
   .details { border-top: 1px solid #EEE; margin-top: 4px; }
   .details summary { cursor: pointer; padding: 10px 0; font-weight: 600; font-size: .9rem; color: #333; }
   .details-body { display: grid; gap: 14px; padding-bottom: 10px; }
@@ -326,6 +342,25 @@
           <button type="button" class="photo-remove" id="photo-remove">Remove</button>
         </div>
 
+        <div class="style-box">
+          <div class="style-head">
+            <label for="art-style">Card art style <span class="muted">(optional)</span></label>
+            <button type="button" class="style-reset" id="art-reset" hidden>Reset art</button>
+          </div>
+          <div class="style-row">
+            <input id="art-style" name="artStyle" type="text" maxlength="240" autocomplete="off" placeholder="e.g. Watercolor with marigolds, Madhubani, 3D clay">
+            <button type="button" class="style-btn" id="art-generate">Paint style</button>
+          </div>
+          <div class="style-presets" role="group" aria-label="Style ideas">
+            <button type="button" class="style-chip" data-style="Soft watercolor painting with warm golden light" aria-pressed="false">Watercolor</button>
+            <button type="button" class="style-chip" data-style="Traditional Madhubani folk art with rich natural pigments" aria-pressed="false">Madhubani</button>
+            <button type="button" class="style-chip" data-style="Cute handcrafted 3D clay miniature diorama" aria-pressed="false">3D clay</button>
+            <button type="button" class="style-chip" data-style="Vintage embossed gold foil botanical print" aria-pressed="false">Gold foil</button>
+            <button type="button" class="style-chip" data-style="Hand-painted Kalamkari textile illustration" aria-pressed="false">Kalamkari</button>
+            <button type="button" class="style-chip" data-style="Layered minimalist paper-cut shadow box art" aria-pressed="false">Paper cut</button>
+          </div>
+        </div>
+
         <details class="details">
           <summary>Details <span class="muted">(optional)</span></summary>
           <div class="details-body">
@@ -480,7 +515,14 @@
   const scene = document.getElementById("scene");
   const sky = document.getElementById("sky");
   const face = document.getElementById("face");
-  let stopSky = null, currentTheme = "", haveResult = false;
+  const THEME_OCCASION = { snow: "christmas", fireworks: "newyear", kolam: "pongal", lights: "season" };
+  let stopSky = null, currentTheme = "", haveResult = false, customArtUrl = "", customArtKey = "", lastCard = null;
+
+  function renderSample(theme) {
+    const sample = customArtUrl ? { ...SAMPLES[theme], art: customArtUrl } : SAMPLES[theme];
+    renderCardFace(face, sample);
+    document.getElementById("sample-link").href = `/c.html#${encode(sample)}`;
+  }
 
   function setTheme(theme) {
     theme = THEME_COLORS[theme] ? theme : "snow";
@@ -500,10 +542,7 @@
     if (stopSky) stopSky();
     stopSky = startTheme(sky, theme);
     document.getElementById("stack-badge").textContent = THEME_EMOJI[theme];
-    if (!haveResult) {
-      renderCardFace(face, SAMPLES[theme]);
-      document.getElementById("sample-link").href = `/c.html#${encode(SAMPLES[theme])}`;
-    }
+    if (!haveResult) renderSample(theme);
   }
 
   const dockInputs = [...document.querySelectorAll('.dock input[name="occasion"]')];
@@ -658,6 +697,114 @@
     });
   });
 
+  // Custom card art style generation (server-side Gemini image generation via /api/art).
+  const artStyleInput = document.getElementById("art-style");
+  const artGenerateBtn = document.getElementById("art-generate");
+  const artResetBtn = document.getElementById("art-reset");
+  const styleChips = [...document.querySelectorAll(".style-chip")];
+
+  const occasionForArt = () => {
+    const selected = dockInputs.find((i) => i.checked)?.value || "";
+    return selected || THEME_OCCASION[currentTheme] || "christmas";
+  };
+
+  function syncStyleChips() {
+    const val = artStyleInput.value.trim();
+    styleChips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.style === val)));
+  }
+  artStyleInput.addEventListener("input", syncStyleChips);
+  styleChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      artStyleInput.value = chip.dataset.style || "";
+      syncStyleChips();
+      artStyleInput.focus();
+    });
+  });
+
+  function applyResultCard(card, urlOverride = "") {
+    const normalized = { ...card, theme: THEME_COLORS[card.theme] ? card.theme : "snow" };
+    lastCard = normalized;
+    haveResult = true;
+    setTheme(normalized.theme);
+    renderCardFace(face, normalized);
+    const rawUrl = urlOverride || `${location.origin}/c.html#${encode(normalized)}`;
+    lastUrl = /^(https?:\/\/|\/)/.test(rawUrl) ? rawUrl : "";
+    const shareText = `${normalized.title} ${normalized.emoji || ""} — open your card: ${lastUrl}`;
+    document.getElementById("share").href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    document.getElementById("open").href = lastUrl || "#";
+    document.getElementById("copy").textContent = "Copy link";
+    label.textContent = "Your card is ready. Send it, or try another style.";
+    stageRight.classList.add("has-result");
+  }
+
+  async function requestCustomArt(styleText, occasionOverride = "") {
+    const occasion = occasionOverride || occasionForArt();
+    const res = await fetch("/api/art", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        style: styleText,
+        occasion,
+        wish: promptEl.value.trim().slice(0, 240),
+      }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || typeof body?.url !== "string" || !/^(https?:\/\/|\/)/.test(body.url)) {
+      throw new Error(body?.error || "Couldn't generate that card style. Try again.");
+    }
+    customArtUrl = body.url;
+    customArtKey = `${styleText}|${occasion}`;
+    artResetBtn.hidden = false;
+    return body.url;
+  }
+
+  artGenerateBtn.addEventListener("click", async () => {
+    const styleText = artStyleInput.value.trim();
+    if (!styleText) {
+      setStatus("Describe a card art style first, or tap one of the style ideas.", true);
+      artStyleInput.focus();
+      return;
+    }
+    artGenerateBtn.disabled = true;
+    submit.disabled = true;
+    stack.classList.add("loading");
+    setStatus("Painting your custom card style…");
+    try {
+      const occasion = lastCard?.occasion || occasionForArt();
+      const url = await requestCustomArt(styleText, occasion);
+      if (lastCard) {
+        applyResultCard({ ...lastCard, art: url });
+        setStatus("Custom card art updated on your card and link.");
+      } else {
+        renderSample(currentTheme);
+        setStatus("Custom card art ready. Send your wish to wrap it into a card.");
+      }
+      stack.classList.add("done");
+    } catch (err) {
+      setStatus(err.message === "Failed to fetch" ? "No connection. Check your internet and try again." : err.message, true);
+    } finally {
+      artGenerateBtn.disabled = false;
+      submit.disabled = false;
+      stack.classList.remove("loading");
+    }
+  });
+
+  artResetBtn.addEventListener("click", () => {
+    customArtUrl = "";
+    customArtKey = "";
+    artStyleInput.value = "";
+    syncStyleChips();
+    artResetBtn.hidden = true;
+    if (lastCard) {
+      const { art, ...rest } = lastCard;
+      applyResultCard(rest);
+      setStatus("Restored default festival artwork.");
+    } else {
+      renderSample(currentTheme);
+      setStatus("Restored default festival artwork.");
+    }
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form));
@@ -672,14 +819,27 @@
     }
 
     submit.disabled = true;
+    artGenerateBtn.disabled = true;
     submit.classList.add("busy");
-    setStatus("Writing your card…");
     stack.classList.add("loading");
     stack.classList.remove("done");
     if (photoUpload && !photoUrl) { try { await photoUpload; } catch {} }
     if (photoUrl) data.photo = photoUrl;
 
     try {
+      const styleText = (data.artStyle || "").trim();
+      const occasion = data.occasion || occasionForArt();
+      if (styleText) {
+        if (!customArtUrl || customArtKey !== `${styleText}|${occasion}`) {
+          setStatus("Painting your custom card style…");
+          await requestCustomArt(styleText, occasion);
+        }
+        data.art = customArtUrl;
+      } else if (customArtUrl) {
+        data.art = customArtUrl;
+      }
+
+      setStatus("Writing your card…");
       const res = await fetch("/api/greet", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -690,18 +850,7 @@
         throw new Error(body?.error || "The card couldn't be written. Try again.");
       }
 
-      const card = { ...body.card, theme: THEME_COLORS[body.card.theme] ? body.card.theme : "snow" };
-      haveResult = true;
-      setTheme(card.theme);
-      renderCardFace(face, card);
-      const rawUrl = typeof body.url === "string" ? body.url : "";
-      lastUrl = /^(https?:\/\/|\/)/.test(rawUrl) ? rawUrl : "";
-      const shareText = `${card.title} ${card.emoji || ""} — open your card: ${lastUrl}`;
-      document.getElementById("share").href = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-      document.getElementById("open").href = lastUrl || "#";
-      document.getElementById("copy").textContent = "Copy link";
-      label.textContent = "Your card is ready. Send it, or send again for new wording.";
-      stageRight.classList.add("has-result");
+      applyResultCard(body.card, typeof body.url === "string" ? body.url : "");
       stack.classList.add("done");
       setStatus("Card ready.");
       if (window.innerWidth < 1180) stack.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -709,6 +858,7 @@
       setStatus(err.message === "Failed to fetch" ? "No connection. Check your internet and try again." : err.message, true);
     } finally {
       submit.disabled = false;
+      artGenerateBtn.disabled = false;
       submit.classList.remove("busy");
       stack.classList.remove("loading");
     }

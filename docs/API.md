@@ -22,6 +22,7 @@ Request body (JSON), all optional but at least one of prompt / to / note / occas
   "note": "she loves filter coffee",
   "spoken": "en | ta | hi | te | kn | ml (language the request was spoken in, optional)",
   "photo": "URL returned by /api/upload (optional)",
+  "art": "URL returned by /api/art (optional)",
   "source": "web | asi1"
 }
 ```
@@ -53,6 +54,13 @@ Success response: 200 `{ "url": "https://<store>.public.blob.vercel-storage.com/
 Error responses: 400 wrong type or not an image; 405 not POST; 413 too large; 429 rate limited; 500 storage not connected or failed.
 Side effects: one file written to Vercel Blob.
 Then pass the returned `url` as `photo` to POST /api/greet.
+
+## Endpoint — POST /api/art
+Purpose: Generate custom festival card header artwork from a user's visual style description using Gemini image generation (`gemini-3.1-flash-lite-image`).
+Request body: `{ "style": "Watercolor painting with golden marigolds", "occasion": "christmas | newyear | pongal | season", "wish": "optional context" }`
+Success response: 200 `{ "url": "https://<store>.public.blob.vercel-storage.com/cards/art-<id>.png", "model": "gemini-3.1-flash-lite-image" }`
+Error responses: 400 missing style; 405 not POST; 429 rate limited or quota reached; 500/503 server key or storage missing; 502 generation failed.
+Side effects: calls Gemini image generation server-side and stores the verified image alongside card photos. Pass the returned `url` as `art` to POST /api/greet.
 
 ## Endpoint — POST /api/linq
 Purpose: Linq webhook for message.received (subscribe with scripts/linq-setup.mjs; payload versions 2025-01-01 and 2026-02-03 both handled).

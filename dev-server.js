@@ -16,7 +16,7 @@ const TYPES = {
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
 };
-const ALLOWED_APIS = new Set(["brain", "greet", "health", "linq", "turns", "upload"]);
+const ALLOWED_APIS = new Set(["art", "brain", "greet", "health", "linq", "turns", "upload"]);
 const MAX_UPLOAD_BODY_BYTES = 2_500_000;
 const MAX_API_BODY_BYTES = 65_536;
 

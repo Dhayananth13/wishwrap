@@ -38,7 +38,7 @@ test("resolveStaticFile allows only public files and blocks traversal or sensiti
 });
 
 test("isAllowedApiName restricts API module dispatch to the explicit allowlist", () => {
-  for (const ok of ["brain", "greet", "health", "linq", "turns", "upload"]) {
+  for (const ok of ["art", "brain", "greet", "health", "linq", "turns", "upload"]) {
     assert.equal(isAllowedApiName(ok), true);
   }
   for (const bad of ["../dev-server", "../lib/greet", "greet.js", "admin", "", null, "__proto__"]) {
@@ -146,7 +146,7 @@ test("index.html and c.html include core WCAG accessibility landmarks and keyboa
   assert.match(indexHtml, /id="form" aria-labelledby="wish-heading"/);
   assert.match(indexHtml, /id="status" role="status" aria-live="polite" aria-atomic="true"/);
   // No inline styles or blocking prompt/alert dialogs in index.html
-  assert.doesNotMatch(indexHtml, /style="/);
+  assert.doesNotMatch(indexHtml, /\sstyle="/);
   assert.doesNotMatch(indexHtml, /\bprompt\(/);
   assert.doesNotMatch(indexHtml, /\balert\(/);
   // Visible focus outlines
