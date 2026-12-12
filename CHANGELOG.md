@@ -5,7 +5,7 @@ Each shipped version gets an entry. Merry Shipmas scores progress across version
 ## v1.2 — Sat 12 Dec 2026 — Wishwrap Text (Linq)
 - Text the Wishwrap number and get your card back in the thread: the card text, then the animated card link; reply "now in Hindi" or "make it funnier" to revise
 - Works in family group chats when a message names Wishwrap
-- "Text Wishwrap" one-tap buttons on the site (sms: link with START) for +1 (949) 288-1032
+- "Text Wishwrap" one-tap buttons on the site (sms: link with START) for +1 (949) 283-1032
 - Try the text conversation on the site without a phone, and see the last 5 messages live, with numbers and emails removed
 - Verified webhooks (Standard Webhooks), replies in 2 messages within 15 s, privacy-safe user counting for judging
 
