@@ -10,3 +10,4 @@ node_modules/
 .venv/
 .claude/
 .vscode/
+scripts/

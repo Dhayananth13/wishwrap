@@ -4,7 +4,7 @@
 Project: Wishwrap
 Purpose: Animated bilingual festive cards (v1) and "My 2026 Wrapped" stories (v2), from the web or a Fetch.ai agent on ASI:One, written by open models on Nebius.
 Primary Users: People in India sending wishes on WhatsApp; ASI:One users.
-Event: Merry Shipmas (Dec 12–19, 2026), Fetch.ai Main Challenge + Nebius Power-Up.
+Event: Merry Shipmas (Dec 12–19, 2026). Project "Wishwarp" in the event app is entered in Linq "One Text Away" (Main Challenge) + Nebius "Run it on open models" (Power-Up). The Fetch.ai agent in agent/ is kept for a possible second entry.
 
 ## 2. Source of Truth
 Before significant changes, read the relevant files in /docs:
