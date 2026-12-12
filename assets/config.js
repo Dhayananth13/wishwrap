@@ -4,7 +4,7 @@ export const CONFIG = {
   agentUrl: "",
   // The Wishwrap Linq number in E.164 form, e.g. "+14155550123". Shows the one-tap
   // "Text Wishwrap" buttons (sms:+1...?&body=START). Leave empty to hide them.
-  linqNumber: "",
+  linqNumber: "+19492881032",
   // Set to true after copying the Stitch card illustrations into /assets/cards/ (see README.txt there).
   localCardArt: false,
 };
