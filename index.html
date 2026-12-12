@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Rozha+One&family=Hind:wght@400;500;600&family=Catamaran:wght@500;700;800&family=Hind+Guntur:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;800&family=Manjari:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<!-- Merry Shipmas visitor snippet (/u.js) from app.merryshipmas.com → Build → Connect your app goes here -->
 <style>
   :root { --ui: "Inter Tight", "Hind", system-ui, sans-serif; --accent: #C8323C; --accent-ink: #fff; --glow: #AFC3F0; --dark: #111111; }
   body { background: #0E1430; font-family: var(--ui); color: #111; }
@@ -214,6 +215,45 @@
   .steps strong { display: block; font-size: 1.05rem; color: #fff; margin-bottom: 4px; }
   .steps p { margin: 0; color: #B6BCD8; font-size: .95rem; }
   .chat[hidden] { display: none; }
+
+  /* Text it (Linq): one-tap sms button, web tester, live mirror */
+  .text-cta {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 20px;
+    border-radius: 999px; background: #0A84FF; color: #fff; text-decoration: none; font: 600 1rem/1 var(--ui);
+    box-shadow: 0 10px 24px -12px rgba(10, 132, 255, .8);
+  }
+  .text-cta svg { width: 20px; height: 20px; fill: currentColor; }
+  .text-cta[hidden] { display: none; }
+  .text-cta.big { min-height: 58px; font-size: 1rem; margin: 6px 0 14px; white-space: nowrap; max-width: 100%; }
+  .text-it { display: grid; gap: 28px; align-items: start; }
+  @media (min-width: 980px) { .text-it { grid-template-columns: 1fr 360px 1fr; } }
+  .text-it p { color: #B6BCD8; margin: 0 0 10px; }
+  .text-it .small { font-size: .88rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { display: inline-flex; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #E9ECF8; font-size: .8rem; }
+  .badge[hidden] { display: none; }
+  .phone { background: #fff; color: #111; border-radius: 30px; padding: 14px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8); display: flex; flex-direction: column; height: 520px; }
+  .phone-head { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; border-bottom: 1px solid #EEE; }
+  .phone-head strong { display: block; font-size: .95rem; }
+  .phone-head small { color: #777; font-size: .78rem; }
+  .phone-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; transition: background .6s; }
+  .thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 12px 4px; }
+  .bubble { max-width: 82%; padding: 8px 12px; border-radius: 18px; font-size: .92rem; line-height: 1.38; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .bubble.them { align-self: flex-start; background: #E9E9EB; color: #111; border-bottom-left-radius: 6px; }
+  .bubble.me { align-self: flex-end; background: #0A84FF; color: #fff; border-bottom-right-radius: 6px; }
+  .bubble a { color: inherit; font-weight: 600; }
+  .bubble.typing { color: #777; letter-spacing: 2px; }
+  .thread-form { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid #EEE; }
+  .thread-form input { flex: 1; height: 40px; border-radius: 999px; border: 1px solid #DDD; padding: 0 14px; font: 400 .92rem/1 var(--ui); }
+  .thread-form input:focus-visible { outline: 2px solid #0A84FF; outline-offset: 1px; }
+  .thread-form button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #0A84FF; color: #fff; display: grid; place-items: center; cursor: pointer; }
+  .thread-form button svg { width: 20px; height: 20px; fill: currentColor; }
+  .thread-form button[disabled] { opacity: .5; }
+  .mirror h3 { margin: 0 0 6px; color: #fff; font: 700 1.1rem/1.2 var(--ui); }
+  .mirror-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+  .mirror-list li { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; font-size: .88rem; color: #E9ECF8; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .mirror-list li .meta { display: block; color: #8D93B3; font-size: .76rem; margin-bottom: 3px; }
+  .mirror-list .mirror-empty { color: #8D93B3; }
   .chat p { margin: 0 0 8px; color: #B6BCD8; }
   .chat a { color: #fff; font-weight: 600; }
   footer { color: #8D93B3; font-size: .85rem; }
@@ -229,6 +269,7 @@
       <nav class="nav" aria-label="Main">
         <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span>wishwrap</a>
         <div class="nav-links">
+          <a href="#text">Text it</a>
           <a href="#how">How it works</a>
           <a href="#chat" id="nav-chat" hidden>Chat on ASI:One</a>
         </div>
@@ -243,6 +284,10 @@
             Speak your wish
             <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V5a4 4 0 1 0-8 0v6a4 4 0 0 0 4 4Zm7-4a1 1 0 1 0-2 0 5 5 0 0 1-10 0 1 1 0 1 0-2 0 7 7 0 0 0 6 6.9V20H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.1A7 7 0 0 0 19 11Z"/></svg></span>
           </button>
+          <a class="text-cta" data-text-cta href="#text" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5-.2 1.4-.9 2.7-2 3.6 2 .2 4-.5 5.4-1.6 1 .3 2 .4 3 .4 5.5 0 10-3.8 10-8.5S17.5 3 12 3Z"/></svg>
+            Text Wishwrap
+          </a>
           <a class="link-btn" id="sample-link" href="#" target="_blank" rel="noopener">See a sample card</a>
         </div>
       </div>
@@ -361,6 +406,35 @@
 </div>
 
 <div class="below">
+  <section class="text-it" id="text" aria-labelledby="text-title">
+    <div class="text-copy">
+      <h2 id="text-title">Or just text it</h2>
+      <p>Text Wishwrap like a friend. Say who the card is for, in any of six languages, and the card comes back in the thread in seconds. No app, no sign-up.</p>
+      <a class="text-cta big" data-text-cta href="#text" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.8 2 11.5c0 2.6 1.4 4.9 3.6 6.5-.2 1.4-.9 2.7-2 3.6 2 .2 4-.5 5.4-1.6 1 .3 2 .4 3 .4 5.5 0 10-3.8 10-8.5S17.5 3 12 3Z"/></svg>
+        <span>Text START to <span data-linq-number></span></span>
+      </a>
+      <p class="small">Works over iMessage, RCS and SMS. In a family group chat, start your message with "Wishwrap".</p>
+      <p class="badges"><span class="badge" id="model-badge">Open models on Nebius</span><span class="badge" id="latency-badge" hidden></span></p>
+    </div>
+
+    <div class="phone" aria-label="Try the text conversation">
+      <div class="phone-head"><span class="phone-avatar" aria-hidden="true">W</span><div><strong>Wishwrap</strong><small>Try the conversation here, no phone needed</small></div></div>
+      <div class="thread" id="thread" aria-live="polite"></div>
+      <form class="thread-form" id="thread-form">
+        <label for="thread-text" class="sr-only">Message Wishwrap</label>
+        <input id="thread-text" maxlength="600" autocomplete="off" placeholder="Christmas card for Amma from Priya in Tamil">
+        <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 5 11l1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button>
+      </form>
+    </div>
+
+    <div class="mirror">
+      <h3>Live from the Wishwrap number</h3>
+      <p class="small">The last 5 messages, with phone numbers and emails removed.</p>
+      <ol class="mirror-list" id="mirror-list"><li class="mirror-empty">No messages yet. Be the first to text.</li></ol>
+    </div>
+  </section>
+
   <section id="how" aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
     <ol class="steps">
@@ -622,6 +696,96 @@
       prompt("Copy this link:", lastUrl);
     }
   });
+
+  // Text it (Linq): one-tap sms buttons, a web tester of the same conversation, and the live mirror.
+  const linqNumber = (CONFIG.linqNumber || "").replace(/[^+\d]/g, "");
+  if (/^\+\d{8,15}$/.test(linqNumber)) {
+    // sms:+1...?&body=START opens Messages with START ready to send (texting first avoids Linq's Error 2008).
+    const pretty = linqNumber.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "+1 ($1) $2-$3");
+    document.querySelectorAll("[data-text-cta]").forEach((a) => { a.href = `sms:${linqNumber}?&body=START`; a.hidden = false; });
+    document.querySelectorAll("[data-linq-number]").forEach((el) => { el.textContent = pretty; });
+  }
+
+  const thread = document.getElementById("thread");
+  const threadForm = document.getElementById("thread-form");
+  const threadText = document.getElementById("thread-text");
+  const threadSend = threadForm.querySelector("button");
+  let previousRequest = "";
+
+  function bubble(text, who) {
+    const b = document.createElement("div");
+    b.className = `bubble ${who}`;
+    // Text only; links become anchors built from text nodes (never innerHTML).
+    String(text).split(/(https?:\/\/\S+)/g).forEach((part) => {
+      if (/^https?:\/\//.test(part)) {
+        const a = document.createElement("a");
+        a.href = part; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = part.includes("/c.html#") ? "Open the animated card" : part;
+        b.append(a);
+      } else if (part) b.append(document.createTextNode(part));
+    });
+    thread.append(b);
+    thread.scrollTop = thread.scrollHeight;
+    return b;
+  }
+  bubble("Hi, I'm Wishwrap 🎄 Text me who the card is for and I'll write it in their language.", "them");
+
+  threadForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = threadText.value.trim();
+    if (!text) return;
+    threadText.value = "";
+    bubble(text, "me");
+    const typing = bubble("•••", "them typing");
+    threadSend.disabled = true;
+    try {
+      const res = await fetch("/api/brain", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, previous: previousRequest }) });
+      const body = await res.json().catch(() => ({}));
+      typing.remove();
+      if (!res.ok) { bubble(body.error || "Sorry, my card writer is busy right now. Please try again in a minute.", "them"); return; }
+      for (const [i, m] of (body.messages || []).entries()) {
+        if (i) await new Promise((r) => setTimeout(r, 450));
+        bubble(m, "them");
+      }
+      if (body.request) previousRequest = body.request;
+      if (body.model) document.getElementById("model-badge").textContent = `Nebius · ${body.model.split("/").pop()}`;
+      if (body.latency_ms) {
+        const badge = document.getElementById("latency-badge");
+        badge.textContent = `Replied in ${(body.latency_ms / 1000).toFixed(1)} s`;
+        badge.hidden = false;
+      }
+    } catch {
+      typing.remove();
+      bubble("No connection. Check your internet and try again.", "them");
+    } finally {
+      threadSend.disabled = false;
+      threadText.focus();
+    }
+  });
+
+  const mirrorList = document.getElementById("mirror-list");
+  async function loadMirror() {
+    try {
+      const data = await fetch("/api/turns", { cache: "no-store" }).then((r) => r.json());
+      if (!data.turns || !data.turns.length) return;
+      mirrorList.replaceChildren(...data.turns.map((t) => {
+        const li = document.createElement("li");
+        const meta = document.createElement("span");
+        meta.className = "meta";
+        const when = new Date(t.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        meta.textContent = `${t.direction === "in" ? "Texted in" : "Wishwrap replied"} · ${when}${t.latency_ms ? ` · ${(t.latency_ms / 1000).toFixed(1)} s` : ""}`;
+        li.append(meta, document.createTextNode(t.text));
+        return li;
+      }));
+      if (data.median_reply_latency_ms) {
+        const badge = document.getElementById("latency-badge");
+        badge.textContent = `Median reply ${(data.median_reply_latency_ms / 1000).toFixed(1)} s`;
+        badge.hidden = false;
+      }
+    } catch {}
+  }
+  loadMirror();
+  setInterval(() => { if (!document.hidden) loadMirror(); }, 15000);
 </script>
 </body>
 </html>

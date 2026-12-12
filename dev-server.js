@@ -44,6 +44,19 @@ createServer(async (req, res) => {
       let raw = "";
       for await (const chunk of req) raw += chunk;
       try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = raw; }
+      // Web-standard handlers (export async function GET/POST(request)) as Vercel runs them.
+      if (typeof mod[req.method] === "function") {
+        const request = new Request(`http://localhost:${port}${req.url}`, {
+          method: req.method,
+          headers: Object.entries(req.headers).filter(([, v]) => typeof v === "string"),
+          body: ["GET", "HEAD"].includes(req.method) ? undefined : raw,
+        });
+        const response = await mod[req.method](request);
+        res.statusCode = response.status;
+        response.headers.forEach((v, k) => res.setHeader(k, v));
+        return res.end(Buffer.from(await response.arrayBuffer()));
+      }
+      if (!mod.default) { res.statusCode = 405; return res.end("Method not allowed"); }
       return mod.default(req, vercelResponse(res));
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;

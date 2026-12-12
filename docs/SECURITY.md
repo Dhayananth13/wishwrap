@@ -45,6 +45,13 @@ Private env: BLOB_READ_WRITE_TOKEN (added automatically when a Blob store is con
 ## 7c. Third-party images
 Card illustrations load from Google Stitch's image host (lh3.googleusercontent.com) unless local copies are added to /assets/cards/ and `localCardArt` is turned on. Images are requested with `referrerpolicy="no-referrer"`; if the host is unreachable the card falls back to the built-in SVG art.
 
+## 7d. Linq webhook and texting
+- Every webhook is verified (Standard Webhooks: HMAC-SHA256 of "{webhook-id}.{webhook-timestamp}.{raw body}" with the base64 key after "whsec_", constant-time compare, 300 s replay window); unsigned or stale → 401.
+- Deduped on event_id; our own outbound messages are ignored (echo filter).
+- Phone numbers are never stored or logged. The live mirror (GET /api/turns) stores only redacted text (phones, emails and card links removed), latency and model.
+- Outside-user telemetry sends only HMAC-SHA256(handle, MS_HASH_SECRET) as u_<24 hex> to Merry Shipmas with X-MS-Ingest-Key.
+- Private env: LINQ_API_KEY, LINQ_WEBHOOK_SECRET, MS_INGEST_KEY, MS_HASH_SECRET (MS_PROJECT_ID is not secret). None are sent to the browser.
+
 ## 8. Rendering
 Card page and preview build the DOM with `textContent` only — never `innerHTML` with card data.
 

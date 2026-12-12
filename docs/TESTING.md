@@ -57,6 +57,12 @@ Flow: Chat (manual, on ASI:One after deploy)
 2. Reply has greeting, card link, WhatsApp link
 3. "now in Hindi" → revised card
 
+Flow: Text it (Linq)
+1. Tap "Text Wishwrap" on a phone (opens Messages with START)
+2. Send START → welcome (no links); send "Christmas card for Amma from Priya in Tamil"
+3. Expect 2 replies within 15 s: Tamil card text, then the card link; "now in Hindi" revises
+Expected result: /api/turns shows the turns redacted. Automated: tests/linq.test.js (signatures, payload versions, conversation, redaction, telemetry, full turn with mocked Linq and Nebius) and a browser run of the web tester.
+
 ## 6. Coverage
 Target: all of lib/greet.js branches that touch user data or model output.
 

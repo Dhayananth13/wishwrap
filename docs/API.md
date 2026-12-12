@@ -54,6 +54,18 @@ Error responses: 400 wrong type or not an image; 405 not POST; 413 too large; 42
 Side effects: one file written to Vercel Blob.
 Then pass the returned `url` as `photo` to POST /api/greet.
 
+## Endpoint — POST /api/linq
+Purpose: Linq webhook for message.received (subscribe with scripts/linq-setup.mjs; payload versions 2025-01-01 and 2026-02-03 both handled).
+Auth: Standard Webhooks signature headers; 401 when missing, wrong or older than 300 s.
+Success: 200 `{ "ok": true }` at once; `skipped` for our own or non-text messages, `duplicate` for a repeated event_id. The reply is sent after the response: typing indicator, then 2 messages (card text, then the card link), each with idempotency_key `<message id>-<n>`.
+
+## Endpoint — POST /api/brain
+Purpose: the iMessage conversation on the web (judges without an iPhone).
+Body: `{ "text": "...", "previous": "last request, optional" }` → 200 `{ kind, messages[], request?, url?, model?, latency_ms }`; 400 empty; 429 rate limited (6/min, 60/day per IP).
+
+## Endpoint — GET /api/turns
+Purpose: live redacted mirror. → `{ turns: [{at, direction:"in"|"out", text, latency_ms, model, service}] (last 5), median_reply_latency_ms, redacted: true }`, no-store.
+
 ## Endpoint — GET /api/health
 Purpose: Check deploy configuration.
 Success response: `{ "ok": true, "nebiusKeySet": true, "models": [...] }`

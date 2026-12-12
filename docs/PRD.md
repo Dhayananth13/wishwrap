@@ -118,6 +118,19 @@ Acceptance Criteria:
 - Read aloud appears only if the device has a voice for the card's language; music dips while it speaks.
 - Peak level stays under 0.6 (no clipping); music is quiet background.
 
+### Feature 3b — Wishwrap Text (Linq "One Text Away") — v1.2
+Purpose: Make a card without any app or website: text the Wishwrap number and the card comes back in the thread.
+User Flow: Tap "Text Wishwrap" on the site (sms:+1…?&body=START) → START gets the welcome (no links in a chat's first outbound message) → text "Pongal card for Paati from Priya, in Tamil" → typing indicator → message 1: the card text in Tamil; message 2: the animated card link to forward → reply "now in Hindi" / "make it funnier" to revise. In a group chat Wishwrap answers only when a message names it ("Wishwrap, New Year card for everyone").
+Acceptance Criteria (from the Linq brief in the event app):
+- Public companion page and GET /api/health return 200 with no login; one-tap sms button above the fold.
+- Webhook verifies Standard Webhooks signatures (webhook-id, webhook-timestamp, webhook-signature; whsec_ secret; 300 s replay guard); rejects unsigned with 401; dedupes on event_id; ignores our own messages.
+- Replies finish in 2 messages, under 15 s (6 s per model, at most 2 models; 3.5 s per Linq call); webhook answers 200 at once and works after the response.
+- GET /api/turns shows the last 5 turns with phone numbers, emails and card links removed, plus median reply latency.
+- POST /api/brain runs the same conversation on the web for judges without an iPhone; the site embeds it as a chat.
+- Outside users are counted with HMAC-SHA256 hashed ids (u_<24 hex>) posted to Merry Shipmas; raw numbers never leave the server.
+- A 60-second real iPhone recording of the live thread is attached at submission (needs an iPhone — borrow one).
+Edge Cases: card writer down → "busy" reply; revision with no earlier request → asks who the card is for; group chatter not addressed to Wishwrap → ignored.
+
 ### Feature 2 — Card page — v1
 Purpose: Show the card to the recipient.
 User Flow: Open link → sealed envelope "For Amma" → tap → envelope opens, card rises, lines appear → actions: Replay, Share on WhatsApp, Make your own.

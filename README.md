@@ -41,6 +41,15 @@ python3 -m unittest tests/agent_test.py   # agent tests (pip install uagents)
 4. **ASI:One:** search for Wishwrap (or open it from Agentverse) and send "Christmas card for Amma from Priya in Tamil". Share that chat link in the table above.
 5. Put the Agentverse or ASI:One link in `assets/config.js` (`agentUrl`) and redeploy, so the web page shows the chat option.
 
+### Wishwrap Text (Linq iMessage number)
+1. **Linq sandbox:** sign up through the Merry Shipmas link (https://dashboard.linqapp.com/sandbox-signup/?utm_source=sales_team&utm_medium=Ray_Hasebroock). Note your number (E.164, e.g. `+14155550123`) and API key.
+2. **Vercel env (Production):** `LINQ_API_KEY` = your Linq key.
+3. **Subscribe the webhook** from your own terminal: `LINQ_API_KEY=... node scripts/linq-setup.mjs https://wishwrap.vercel.app/api/linq`. Copy the printed signing secret (`whsec_…`) into Vercel as `LINQ_WEBHOOK_SECRET`.
+4. **User counting:** in app.merryshipmas.com → Build → Connect your app, get the ingest key and project id. Add `MS_INGEST_KEY`, `MS_PROJECT_ID` and `MS_HASH_SECRET` (any long random string) to Vercel, and paste the `/u.js` snippet into `index.html` where marked.
+5. Put the number in `assets/config.js` → `linqNumber`, commit, and redeploy. `/api/health` shows `linq.apiKeySet` and `linq.webhookSecretSet` as `true`.
+6. Text START to the number, then "Christmas card for Amma from Priya in Tamil". The last 5 messages appear, redacted, at `/api/turns` and on the site.
+7. Before submitting, record a 60-second screen recording on a real iPhone of the live thread (the Linq challenge requires it).
+
 **Card illustrations:** the cards use the illustrations generated in our Google Stitch project, loaded from Stitch's image host. To ship your own copies (recommended before judging), save the four images into `assets/cards/` as `christmas.jpg`, `newyear.jpg`, `pongal.jpg`, `festive.jpg` (open each link in `assets/card-art.js` and save it), then set `localCardArt: true` in `assets/config.js`. If an image can't load, the card shows the built-in drawn art.
 
 Optional env vars: `NEBIUS_MODEL` (comma-separated model ids to try), `PUBLIC_BASE_URL` (forces the host used in share links).

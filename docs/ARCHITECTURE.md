@@ -37,6 +37,9 @@ Other Services: Google Fonts; WhatsApp `wa.me` share links
 - api/health.js — key present? which models?
 - api/upload.js — validate and store a card photo in Vercel Blob
 - lib/photo.js — photo type/size/magic-byte checks and the allow-list for photo URLs
+- api/linq.js — Linq webhook: verify, dedupe, echo filter, 200 at once, then typing → card → 2 replies (waitUntil)
+- api/brain.js — the same text conversation for the web tester; api/turns.js — redacted live mirror
+- lib/linq.js (verify, normalise both payload versions, send, typing, recent messages) · lib/brain.js (conversation) · lib/mirror.js (redaction, turns in Blob under mirror/) · lib/telemetry.js (hashed outside users)
 - lib/greet.js — prompt, parsing, clamping, model fallback, encoding (pure, testable)
 ### Agent
 - agent/agent.py — Chat Protocol handler, calls /api/greet, formats reply, remembers last request per sender (ctx.storage) for revisions
@@ -49,6 +52,7 @@ Browser ──POST /api/greet──▶ Vercel function ──▶ Nebius Token Fa
 ASI:One ─Chat Protocol─▶ Agentverse agent ──POST /api/greet (source=asi1)──▶ same function
 Recipient ──GET /c.html#<card>──▶ static page (no API call; photo loads from Vercel Blob)
 Browser ──POST /api/upload (resized JPEG)──▶ Vercel function ──▶ Vercel Blob
+Phone ──text──▶ Linq ──webhook POST /api/linq──▶ Vercel function ──▶ Nebius ──▶ Linq ──2 replies──▶ Phone
 ```
 
 ## 6. Data Flow (make a card)
@@ -78,7 +82,7 @@ dev-server.js  local server (mock mode without a key)
 - Browser code never calls Nebius and never sees the key.
 - lib/ has no Vercel- or HTTP-specific code; api/ is a thin wrapper.
 - The agent only talks to /api/greet; it holds no secrets.
-- One npm runtime dependency: @vercel/blob (photo storage). Nothing else.
+- Runtime dependencies: @vercel/blob (photo and mirror storage) and @vercel/functions (waitUntil, so the Linq webhook answers 200 before it finishes the work). Nothing else.
 
 ## 9. Key Technical Decisions
 Decision: Card data in URL fragment, no database.
