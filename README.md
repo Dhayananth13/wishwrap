@@ -10,7 +10,7 @@ Built for **Merry Shipmas 2026** (NERDCONF). Main Challenge: **Fetch.ai, "Get yo
 | | |
 |---|---|
 | Live app | https://wishwrap.vercel.app |
-| Text Wishwrap | +1 (949) 288-1032 (text START) |
+| Text Wishwrap | +1 (949) 283-1032 (text START) |
 | Code | https://github.com/Dhayananth13/wishwrap |
 | Chat on ASI:One | _add your shared ASI:One chat link_ |
 | Agentverse agent | **Wishwrap** · address `agent1q…` _(paste after creating the agent)_ |
