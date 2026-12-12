@@ -20,10 +20,11 @@ A card is a small JSON object encoded (base64url) into the share link's `#fragme
 | title | string | ≤ 80 chars, in the card language |
 | message | string | ≤ 600 chars, up to 5 lines, in the card language |
 | emoji | string | 1–2 characters |
-| photo | string, optional | Vercel Blob URL `https://<store>.public.blob.vercel-storage.com/cards/<name>` only |
+| photo | string, optional | Vercel Blob URL `https://<store>.public.blob.vercel-storage.com/cards/<name>` (or dev `/.uploads/cards/<name>`) only |
+| art | string, optional | Custom generated card header illustration URL from `/api/art`, validated with the same allow-list as `photo` |
 
-## Photo storage
-Vercel Blob store, folder `cards/`. File name: base-36 time + 18 random hex chars + extension (not guessable). Public read, so the card page can show it without sign-in. No index or listing is exposed by the app. Retention: kept for the event; delete the `cards/` folder from the Vercel dashboard after the event if wanted.
+## Photo & custom art storage
+Vercel Blob store, folder `cards/`. File name: base-36 time + 18 random hex chars + extension (not guessable; custom style art is prefixed `art-`). Public read, so the card page can show it without sign-in. No index or listing is exposed by the app. Retention: kept for the event; delete the `cards/` folder from the Vercel dashboard after the event if wanted.
 
 ## Agent storage
 The agent stores one key per sender in Agentverse `ctx.storage`: `last:<sender>` → the last request text (≤ 600 chars), used only to apply revisions. No other data.

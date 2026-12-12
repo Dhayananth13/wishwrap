@@ -21,7 +21,11 @@ E2E: Playwright (Chromium)
 ## 4. Test File Structure
 ```
 tests/
+  art.test.js
+  audit.test.js
   greet.test.js
+  linq.test.js
+  photo.test.js
   agent_test.py
 ```
 
@@ -67,9 +71,11 @@ Expected result: /api/turns shows the turns redacted. Automated: tests/linq.test
 Target: all of lib/greet.js branches that touch user data or model output.
 
 ## 7. Commands
+Lint: `npm run lint`
 Test: `npm test` and `python3 -m unittest tests/agent_test.py`
-Local run: `npm run dev` (mock mode without NEBIUS_API_KEY)
-Build: none (static + functions)
+Build: `npm run build` (runs lint + all JS tests)
+Local run: `npm run dev` (mock mode without API keys)
+Production start: `npm start`
 
 ## 8. Definition of Done
 - [ ] Tests pass

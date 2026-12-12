@@ -162,16 +162,16 @@
   .photo-chosen span { flex: 1; font-size: .86rem; color: #555; }
   .photo-remove { background: none; border: 0; color: var(--accent); font: 600 .86rem/1 var(--ui); cursor: pointer; padding: 6px; }
 
-  .style-box { border-top: 1px solid #EEE; padding-top: 10px; margin-bottom: 8px; display: grid; gap: 8px; }
+  .style-box { border-top: 1px solid #EEE; padding-top: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; }
   .style-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .style-head label { font-size: .84rem; font-weight: 600; color: #333; }
   .style-reset { background: none; border: 0; color: var(--accent); font: 600 .82rem/1 var(--ui); cursor: pointer; padding: 4px; }
   .style-reset[hidden] { display: none; }
-  .style-row { display: flex; gap: 6px; }
-  .style-row input { flex: 1; min-width: 0; height: 38px; border-radius: 10px; border: 1px solid #E2E2E2; padding: 0 10px; font: 400 .9rem/1 var(--ui); color: #111; }
+  .style-row { display: flex; align-items: stretch; gap: 6px; width: 100%; min-width: 0; }
+  .style-row input { flex: 1 1 0; width: 0; min-width: 0; height: 38px; border-radius: 10px; border: 1px solid #E2E2E2; padding: 0 10px; font: 400 .9rem/1 var(--ui); color: #111; }
   .style-row input::placeholder { color: #6B6B6B; }
   .style-row input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .style-btn { flex: none; height: 38px; padding: 0 13px; border-radius: 10px; border: 0; background: #111; color: #fff; font: 600 .84rem/1 var(--ui); cursor: pointer; white-space: nowrap; }
+  .style-btn { flex: none; height: 38px; padding: 0 12px; border-radius: 10px; border: 0; background: #111; color: #fff; font: 600 .84rem/1 var(--ui); cursor: pointer; white-space: nowrap; }
   .style-btn[disabled] { opacity: .5; cursor: progress; }
   .style-presets { display: flex; flex-wrap: wrap; gap: 5px; }
   .style-chip { min-height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid #E2E2E2; background: #fff; color: #222; font: 500 .8rem/1 var(--ui); cursor: pointer; }
@@ -180,10 +180,10 @@
 
   .details { border-top: 1px solid #EEE; margin-top: 4px; }
   .details summary { cursor: pointer; padding: 10px 0; font-weight: 600; font-size: .9rem; color: #333; }
-  .details-body { display: grid; gap: 14px; padding-bottom: 10px; }
-  .details .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .details label.field { display: grid; gap: 5px; font-size: .82rem; font-weight: 600; color: #444; }
-  .details input[type="text"] { height: 40px; border-radius: 10px; border: 1px solid #E2E2E2; padding: 0 10px; font: 400 .95rem/1 var(--ui); }
+  .details-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 10px; }
+  .details .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .details label.field { display: grid; gap: 5px; font-size: .82rem; font-weight: 600; color: #444; min-width: 0; }
+  .details input[type="text"] { width: 100%; min-width: 0; height: 40px; border-radius: 10px; border: 1px solid #E2E2E2; padding: 0 10px; font: 400 .95rem/1 var(--ui); }
   .details input[type="text"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .details legend { font-size: .82rem; font-weight: 600; color: #444; margin-bottom: 6px; padding: 0; }
   .details fieldset { border: 0; margin: 0; padding: 0; }

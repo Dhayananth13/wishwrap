@@ -8,7 +8,7 @@ Event: Merry Shipmas (Dec 12–19, 2026). Project "Wishwarp" in the event app is
 
 ## 2. Source of Truth
 Before significant changes, read the relevant files in /docs:
-PRD.md, DESIGN_SYSTEM.md, ARCHITECTURE.md, DATABASE.md, SECURITY.md, CODE_STYLE.md, TESTING.md, API.md.
+PRD.md, DESIGN_SYSTEM.md, ARCHITECTURE.md, DATABASE.md, SECURITY.md, CODE_STYLE.md, TESTING.md, UX_FLOWS.md, API.md.
 Do not contradict them without first naming the conflict.
 
 ## 3. General Rules

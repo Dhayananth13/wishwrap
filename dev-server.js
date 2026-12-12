@@ -15,6 +15,7 @@ const TYPES = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
+  ".ico": "image/x-icon",
 };
 const ALLOWED_APIS = new Set(["art", "brain", "greet", "health", "linq", "turns", "upload"]);
 const MAX_UPLOAD_BODY_BYTES = 2_500_000;
@@ -34,7 +35,7 @@ export function resolveStaticFile(rawPathname, rootDir = root) {
   }
   if (pathname.includes("\0")) return null;
   const rel = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-  const isPublicRootFile = rel === "index.html" || rel === "c.html";
+  const isPublicRootFile = rel === "index.html" || rel === "c.html" || rel === "favicon.ico";
   const isPublicAsset = rel.startsWith("assets/") && !rel.split("/").some((seg) => seg === "" || seg.startsWith("."));
   const isUploadedPhoto = /^\.uploads\/cards\/[A-Za-z0-9._-]+$/.test(rel);
   if (!isPublicRootFile && !isPublicAsset && !isUploadedPhoto) return null;
@@ -121,8 +122,9 @@ export function createAppServer({ rootDir = root, listenPort = port } = {}) {
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   process.env.DEV_PHOTO_ORIGIN ||= `http://localhost:${port}`;
+  const hasGemini = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() !== "MY_GEMINI_API_KEY");
 
-  if (!process.env.NEBIUS_API_KEY) {
+  if (!process.env.NEBIUS_API_KEY && !hasGemini && process.env.NODE_ENV !== "production") {
     process.env.NEBIUS_API_KEY = "mock";
     const realFetch = globalThis.fetch;
     globalThis.fetch = async (url, init) => {
@@ -139,5 +141,5 @@ if (isMain) {
     console.log("Mock mode: no NEBIUS_API_KEY, model replies are canned.");
   }
 
-  createAppServer().listen(port, () => console.log(`Wishwrap on http://localhost:${port}`));
+  createAppServer().listen(port, "0.0.0.0", () => console.log(`Wishwrap on http://0.0.0.0:${port}`));
 }

@@ -8,7 +8,8 @@
     "test": "node --test tests/*.test.js",
     "lint": "node --check dev-server.js api/*.js lib/*.js assets/*.js tests/*.test.js",
     "build": "npm run lint && npm test",
-    "dev": "node dev-server.js"
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js"
   },
   "engines": {
     "node": ">=18"

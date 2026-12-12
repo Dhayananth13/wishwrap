@@ -109,6 +109,14 @@ Acceptance Criteria:
 - The photo is never sent to the AI model.
 Edge Cases: unsupported format (HEIC on some browsers) → "This photo format isn't supported. Try a JPG or PNG."; slow upload → Write my card waits for it; failed upload → card is made without the photo.
 
+### Feature 1e — Custom card art styles — v1.3
+Purpose: Let senders describe a custom visual style for the card header artwork (e.g., watercolor, Madhubani folk art, 3D clay, gold foil, Kalamkari, paper cut).
+User Flow: Enter a style description or tap a style preset chip → tap "Paint style" for an instant preview on the card, or submit the wish directly to paint and write in one flow → "Reset art" restores the default festival illustration.
+Acceptance Criteria:
+- Generated server-side via `POST /api/art` using Gemini (`gemini-3.1-flash-lite-image`) with a text-free 3:2 festival header prompt; API keys stay strictly server-side.
+- Verified image bytes are stored alongside card photos and embedded as `card.art` in the shareable `/c.html#<card>` URL, validated against the same URL allow-list on server and client.
+- If custom art fails to load, the card gracefully falls back to the default festival illustration and built-in SVG.
+
 ### Feature 2b — Card audio — v1
 Purpose: Make opening a card feel like an occasion.
 User Flow: Tap the envelope → festival music fades in → "Music on/off" toggle top right → "Read aloud" reads the card in its language.
@@ -155,10 +163,9 @@ Acceptance Criteria: defined in v2 update of this PRD before implementation.
 
 ## 7. Non-Goals (this event)
 - Accounts, sign-in, saved history
-- Photos in the ASI:One chat flow (web only for now)
-- AI-generated images (Nebius retired text-to-image in Apr 2026; visuals are designed themes)
+- Photos and custom card art in the ASI:One chat flow (web only for now)
 - Payments
-- Voice, video export, print
+- Video export, print
 
 ## 8. MVP Scope
 Must Have (v1): Feature 1, 1b (voice), 2, 3; four festival cards with their own illustration (Christmas, New Year, Pongal/Sankranti, Festive greetings); 6 languages; README with Fetch.ai badges.

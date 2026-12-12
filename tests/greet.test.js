@@ -96,7 +96,7 @@ test("writeGreeting falls back when a model is retired or returns junk", async (
   assert.equal(card.title, "காப்பியும் கரோலும்");
 });
 
-test("writeGreeting stops on server errors and needs a key", async () => {
+test("writeGreeting stops on 500 responses and needs a key", async () => {
   const fetchImpl = async () => new Response("boom", { status: 500 });
   await assert.rejects(writeGreeting(normalizeInput({ to: "A" }), { apiKey: "k", models: ["a", "b"], fetchImpl }), /500/);
   await assert.rejects(writeGreeting(normalizeInput({ to: "A" }), { apiKey: "" }), /NEBIUS_API_KEY/);
